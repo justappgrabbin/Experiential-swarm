@@ -1,0 +1,23 @@
+// Port of releases/2026-12-19/klein/test_review.py and primitive_probe.py's self-checks.
+import assert from "node:assert/strict";
+import { Review, Probe, labels, samples, words } from "./klein_review.js";
+const mem = () => { let rows = []; return { load: () => rows, save: r => { rows = r; } }; };
+const s = "noah reads zavi"; let n = 0; const t = (name, f) => { f(); n++; console.log("PASS", name); };
+t("no_self_grading", () => { const d = new Review(mem()); for (let i = 0; i < 10; i++) assert.equal(d.read(s).support, 0); assert.equal(d.history().length, 0); });
+t("reopen", () => { const st = mem(), d = new Review(st); d.teach(d.read(s), "when"); assert.equal(new Review(st).read(s).role, "when"); });
+t("profile", () => { const st = mem(), d = new Review(st); d.teach(d.read(s), "when"); assert.equal(new Review(st, "another").read(s).role, null); });
+t("scope", () => { const d = new Review(mem()); d.teach(d.read(s), "when"); const r = d.read("maya reads zavi"); assert.equal(r.role, null); assert.equal(r.counterexamples, 1); assert.ok(!r.message.startsWith("I think")); });
+t("revision", () => { const d = new Review(mem()); for (const a of ["yes", "when"]) d.teach(d.read(s), a); assert.equal(d.history().length, 2); const r = d.read(s); assert.deepEqual([r.support, r.counterexamples, r.role], [0, 1, "when"]); });
+t("positive", () => { const d = new Review(mem()); d.teach(d.read(s), "yes"); assert.equal(d.read("maya reads zavi").support, 1); d.teach(d.read(s), "yes"); assert.equal(d.read(s).support, 1); });
+t("skip", () => { const d = new Review(mem()); d.teach(d.read(s), "skip"); assert.equal(d.history().length, 0); });
+t("rejection", () => { const d = new Review(mem()); d.teach(d.read(s), "no"); assert.ok(d.read(s).message.includes("withdrew")); });
+t("no_blind_yes", () => { const d = new Review(mem()); assert.throws(() => d.teach(d.read("she rests zavi"), "yes")); });
+t("stale", () => { const d = new Review(mem()); const r = d.read(s); d.teach(r, "when"); assert.throws(() => d.teach(r, "what")); });
+t("unsupported", () => { const d = new Review(mem()); assert.ok(d.read("zavi she travels home").message.includes("cannot resolve")); });
+t("reconsider", () => { const d = new Review(mem()); assert.equal(d.read("she rests zavi").guess, null); const r = d.read("she rests zavi and zavi he reads letters"); assert.equal(r.guess, "when"); assert.equal(r.role, null); });
+const p = new Probe(labels, samples);
+const cases = [["zavi writes books","unique",["who"]],["noah reads zavi","unique",["what"]],["maya travels zavi today","unique",["where"]],["she travels outside zavi","unique",["when"]],["he works from zavi","unique",["why"]],["zavi he reads letters","unique",["when"]],["she rests zavi","ambiguous",["when","where"]],["she rests zavi and zavi he reads letters","unique",["when"]],["she rests zavi but he travels zavi today","unique",["where"]],["zavi writes books and he works from zavi","conflict",[]],["she zavi from letters today","unsupported",[]],["she reads zavi tomorrow","ambiguous",["what","where"]]];
+for (const [q, st, roles] of cases) t("probe: " + q, () => { const r = p.infer(q); assert.deepEqual(r.slice(0, 2), [st, roles]); assert.deepEqual(p.infer(q.replaceAll("zavi", "noku") + ".", "noku"), r); });
+const more = new Probe(labels, [...samples, "she reads today"]);
+t("new observation changes the reading", () => assert.deepEqual(more.infer("noah reads zavi").slice(0, 2), ["ambiguous", ["what", "when"]]));
+console.log(n + " checks passed");

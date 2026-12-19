@@ -63,7 +63,7 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <output id="digestReport" style="overflow-wrap:anywhere"></output>
 </div></details>
 <div id="notice"></div></section>
-<div id="becomebar" style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="tell" placeholder="Tell Synthia… (how's the business, I got new files, let's talk, or describe anything)" style="flex:1;min-width:200px;background:#11131a;color:#dde;border:1px solid #445;border-radius:6px;padding:8px;font-size:16px"><button id="tellgo">Go</button><button id="tellback">◀ Back</button><select id="tellaw" title="the law the formation moves by"><option value="">law: by form</option><option>rigid</option><option>articulated</option><option>elastic</option><option>branching</option><option>fluid</option></select><label style="font-size:13px"><input id="tellauto" type="checkbox" checked> on its own</label><span id="tellst" style="font-size:12px;color:#cdf"></span></div>
+<div id="becomebar" style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="tell" placeholder="Tell Synthia… (how's the business, I got new files, let's talk, or describe anything)" style="flex:1;min-width:200px;background:#11131a;color:#dde;border:1px solid #445;border-radius:6px;padding:8px;font-size:16px"><button id="tellgo">Go</button><button id="tellback">◀ Back</button><select id="tellaw" title="the law the formation moves by"><option value="">law: by form</option><option>rigid</option><option>articulated</option><option>elastic</option><option>branching</option><option>fluid</option></select><label style="font-size:13px"><input id="tellauto" type="checkbox" checked> on its own</label><span id="tellst" style="font-size:12px;color:#cdf"></span></div><div id="kleinq" style="padding:0 10px 6px;font-size:13px;color:#cde"></div>
 <canvas id="c"></canvas>
 <div id="info">Tap a unit once to see what touching it will do. Tap it again to touch it.</div>
 <div id="faces" style="padding:6px 10px;font-size:13px;color:#dfc"></div>
@@ -86,6 +86,7 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap"><input id="childx" placeholder="extra instructions for the child (optional)" style="flex:1;min-width:180px;background:#11131a;color:#dde;border:1px solid #445;border-radius:6px;padding:6px"><button id="child">Build another me</button></div><div id="childout" style="padding:6px 10px;font-size:13px;color:#cde"></div>
 <script type="module">
 // Renderer only reads the swarm and passes touches in; the swarm does everything itself.
+import { kleinAsk } from "./klein_ask.js";
 import { LivingSwarm } from "./living.js"; window.__S = null;
 import { loadVocabulary, dressAll } from "./vocabulary.js"; await loadVocabulary();
 import { addressOf } from "./address.js";
@@ -648,6 +649,8 @@ const knowing = new Knowing(); window.__knowing = knowing;
   })
   async function tell(text) {
     if (!text.trim()) return;
+    // Klein Reflection: a word she cannot place, she asks about (who/what/where/when/why); the answer is kept as experience
+    try { kleinAsk(text, document.getElementById("kleinq"), l => knowing.hold(`word:${l.word}`, l.role ?? false, "evidence", { by: "person", sentence: l.sentence })); } catch (e) { console.warn("klein ask:", e); }
     if(tools.has(text.trim()))return tools.open(text.trim());
     // asked about itself: it reads its own standings (metacognition)
     if (/what (do|don'?t) you (not )?know|what can'?t you|what are you (sure|unsure)/i.test(text)) { tellst.textContent = knowing.describe(); return; }

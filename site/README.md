@@ -9,3 +9,13 @@ Kept beside, not deleted:
 - `finish_dec19_overlay.js` — the Dec 19 finish.js. It lacks `finishAppWith`, which the page imports. Its two fixes (safe import names, quoted import paths) are merged into `finish.js`.
 
 Checks: 37 of 39 node tests pass. `test_selfhost.mjs` and `test_selfknow.mjs` did not finish (timed out). 11 of 14 browser tests pass in Chrome. The other three need pieces not in this release: the bookshelf and scan tests need pdf.js/Tesseract and a test PDF, and the chamber test needs a `sovereign/` page.
+
+## Klein Reflection on the tell bar
+
+`klein_review.js` is a faithful JavaScript port of `releases/2026-12-19/klein` (reflect.py, primitive_probe.py, and the Lexicon and FiveWInformant parts of autoling_5w.py). The only change from the Python is that the SQLite feedback table becomes a row array in browser storage. `test_klein_review.mjs` ports all 12 test_review.py tests and the 12 probe cases with their rename checks, and all 25 pass. The Python originals are unchanged.
+
+`klein_ask.js` connects it to the page. When something told to Synthia has a word she can't place, she asks who, what, where, when or why. The answer goes into the feedback store and into the swarm's `knowing` as evidence. A remembered word is still held out and reviewed: she asks you to confirm it, and counts support and counterexamples in new contexts, as in the original.
+
+Addition, my closest understanding (may not be 100% correct): a word given a role joins the lexicon for reading other words, and a sentence whose words are all known becomes a seen example. The Python original keeps a fixed vocabulary.
+
+Note: the tell bar's existing "new form" path still calls the coder in become.js, which loads a language model through transformers.js (WebGPU or WASM). That was already in the Families page and is unchanged here.
