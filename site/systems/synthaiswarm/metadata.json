@@ -1,0 +1,6 @@
+{
+  "name": "Synthia Experimental Lab",
+  "description": "Browser-native experimental testing environment for the Synthia 4-corner native swarm, 5x64 nested state-space neural field, and Model Maker single individualized language model.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

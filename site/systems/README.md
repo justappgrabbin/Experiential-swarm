@@ -14,5 +14,7 @@ Each folder is a full copy of one of the user's systems, unchanged, kept in its 
 | lcm-klein-mesh | LCM-State-space-/synthia-klein-mesh-poc-7.zip (githubRAG and the Klein mesh tools) |
 | lcm-session-build | LCM-State-space-/session_build-1.zip (codon_mapping, stateSpace, hopfieldAttractor) |
 | learning-and-android-bridge, morphoswarm-native, seed-encounters-contact | Experiential-swarm/releases/2026-12-17-18/packages |
-
-Not here yet: SynthAIsWARM, Codex3, Swarm-works-, Videoswarm (private; access needed).
+| synthaiswarm | justappgrabbin/SynthAIsWARM |
+| codex3 | justappgrabbin/Codex3 (Adaptive Dual Swarm, browser build, Unity project) |
+| swarm-works | justappgrabbin/Swarm-works- |
+| videoswarm | justappgrabbin/Videoswarm |
