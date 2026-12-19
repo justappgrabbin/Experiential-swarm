@@ -1,0 +1,54 @@
+# Swarm site — status and plan (read this first, every session)
+
+Repo: justappgrabbin/Experiential-swarm, branch `swarm-site`, folder `site/`. Front end: `site/living.html` (v64 Families base).
+Goal (the user's words): the best dynamic, self-organizing, self-building, growing swarm possible. One body, one UI, five
+layers (Movement, Evolution, Being, Design, Space); the UI is where the units cluster into the image you see.
+
+## Rules that never change (keep every one in force)
+- One body. No scrapbooking: no extra pages, panels, iframes or second loops beside it. Pieces go in as rules and abilities
+  the same units carry. When two pieces do the same job, one wins; the other stays on the shelf (`systems/`).
+- Never delete what is built. Keep originals beside changes. Every change reversible one at a time (back button).
+- Mask math first (position and relation by bit operations), not word meaning. Ask when unsure; never assume.
+- Human Design is morphology plus spacetime semantics: everything is calculated from rules, not hard-coded.
+- Rules only by default. Optional language models stay optional (Settings), off unless switched on.
+- Proof is the feature working in the real page, not a demo. Say plainly what is not done.
+
+## Done (on `swarm-site`, tested)
+- v64 Families base running in the browser; Dec 19 v64 additions applied; overlay copies kept beside.
+- Klein Reflection on the tell bar (faithful port + tests); asks about unplaced words.
+- Equation reader: 5W position -> vowels -> four primitives -> gate; frame from the swarm's own leading dimension.
+- Mask reader: words as 6-bit masks read in all five dimension orders; Puder-Parzanchevski primitivity test.
+- Context reader: one-way "stands where" relation; always asks.
+- Settings: optional Qwen coder and TinyLlama teacher, download buttons, GPU adapter check with CPU fallback.
+- `systems/` shelf: every repo, branch and upload that serves the goal, copied untouched, audited (see systems/README.md).
+
+## Found that already exists (wire, don't rebuild)
+- Autonomy: Codex3 branch `codex3-all-together` `core/autonomy.js` (AutonomousSwarm), 27/27 tests.
+- Addressed metabolism ("you are what you eat", addressed, replayable): laughing-memory `feature/addressed-metabolism`, 5/5.
+- Live morphogenesis (self-building descendants): Codex3 `swarm/live-morphogenesis-v64g`, test passes.
+- Full HexCodec (address + picture + video): upload hexcodec_engine_dec4-6, 16/16.
+- Epileptor twin (TVB, Jirsa 2014): faithful port with Bayesian per-node fitting. Basis for each person's twin.
+
+## The twin (user's design, Dec 19)
+- Fields: Personality Crystal = Personality (Space) + Mind (Evolution); Design Crystal = Body (Being) + Ego (Design);
+  Magnetic Monopole = Individuality (Movement), the shared point. Space is the condition from their interaction, not a part.
+- Each field a chart as a binary mask; the masks overlap (nested). 64 masks sit on the dodecahedron by count of on lines
+  (1/6/15/20/15/6/1); complements (XOR 63) are the same faces from opposite sides.
+- The twin: wiring and starting excitability from the person's charts; observations from what they do; inference fits it
+  over time; "thin data" = ask. A life is superimposed (their trajectory) as prior experience. Any 61 (any level) triggers
+  recall: enough evidence -> a memory surfaces; not enough -> "I don't know". An answer collapses that point; the rest of
+  the trajectory is re-marked from it; the old projection is kept.
+- Hallucination/synesthesia: one ratio per sense layer, inside drive (coupling) vs outside drive (input). Senses per
+  dimension: Space hearing, Evolution taste, Being touch, Design smell, Movement seeing.
+- Same twin for person, place, thing: origin -> address -> chart -> prior; observations -> fit; 5W slot gives the kind.
+
+## Milestones (finish in order; each must work in living.html before the next)
+1. Swarm builds itself: wire live morphogenesis into the one body so it grows its own descendants, judged by host health.
+2. Metabolism: port the addressed metabolism so everything taken in gets an address and changes what units can become.
+3. Autonomy: port AutonomousSwarm so units choose from observation and experience, and know when to ask.
+4. Twin: Epileptor dynamics inside each unit; four fields as nested masks; fit from activity; 61 recall; collapse.
+5. Picture: full HexCodec so the clusters form the image (no scrapbooking).
+
+## Open (ask the user, don't guess)
+- Which nodes are the twin's regions: 64 gates, 9 centers, or other.
+- How far the superimposed life projects before it stops.
