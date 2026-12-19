@@ -75,7 +75,7 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <div id="rules" style="padding:6px 10px;font-size:13px;color:#cfd"></div>
 <div id="life" style="padding:6px 10px;font-size:13px;color:#cfe"></div>
 <div id="selfbox" style="padding:6px 10px;font-size:13px;color:#dfc"></div>
-<div id="meshbox" style="padding:6px 10px;font-size:13px;color:#cdf"><label><input id="meshon" type="checkbox"> <b>Mesh</b> (share across fields, tabs, models)</label> <button id="meshback">◀ Back</button> <label><input id="teachon" type="checkbox"> Teacher (TinyLlama, big download, only when stuck)</label><div id="teachout"></div> <span id="meshst"></span><div id="meshlist"></div></div>
+<div id="meshbox" style="padding:6px 10px;font-size:13px;color:#cdf"><label><input id="meshon" type="checkbox"> <b>Mesh</b> (share across fields, tabs, models)</label> <button id="meshback">◀ Back</button> <label><input id="teachon" type="checkbox"> Teacher (TinyLlama, big download, only when stuck)</label> <label><input id="coderon" type="checkbox"> Coder model (Qwen, download; off = the units build it)</label><div id="teachout"></div> <span id="meshst"></span><div id="meshlist"></div></div>
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap"><input id="ask" placeholder="look something up, or owner/repo" style="flex:1;min-width:180px;background:#11131a;color:#dde;border:1px solid #445;border-radius:6px;padding:6px">
 <button id="lookup">Look it up</button><button id="repo">Learn from repo</button></div><div id="found" style="padding:6px 10px;font-size:13px;color:#cde"></div>
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="color:#cfe;font-size:13px">Bookshelf</b>
@@ -659,6 +659,12 @@ const knowing = new Knowing(); window.__knowing = knowing;
     if (kind !== "new") { remembered.push({ kind }); return show(buildForm(kind, ctx), kind, kind); }
     // no form of its own for this: a limitation, and a peer (the coder) that may hold what it lacks
     knowing.hold(`can:become ${text}`, false, "evidence");
+    // the coder model is off unless switched on: no language model runs. The units build only from examples
+    // (drop an app whose functions are missing, with asserts showing what they must return: finish.js grows them).
+    const coderOn = document.getElementById("coderon"); coderOn.checked = localStorage.getItem("synthia-coder") === "1";
+    coderOn.onchange = () => localStorage.setItem("synthia-coder", coderOn.checked ? "1" : "0");
+    if (!coderOn.checked) { knowing.hold("can:write a form from words alone", false, "evidence", { by: "units" });
+      tellst.textContent = "I don't have this form yet, and I can't write one from words alone. Give me an example — drop an app with the missing piece and checks it should pass — and my units will grow it."; return; }
     release(S, stage); tellst.textContent = "I don't have this form yet. The coder can write it, so I'm moving while it writes…";
     try { const html = await coder(text, m => tellst.textContent = m); knowing.hold(`can:become ${text}`, true, "evidence", { by: "coder" }); remembered.push({ kind: "page", html }); show(sealedPage(html), "what you described", "page"); }
     catch (e) { knowing.hold("can:reach the coder", false, "evidence"); tellst.textContent = "The coder couldn't load here: " + e.message; }

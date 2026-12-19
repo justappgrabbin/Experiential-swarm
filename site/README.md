@@ -19,3 +19,7 @@ Checks: 37 of 39 node tests pass. `test_selfhost.mjs` and `test_selfknow.mjs` di
 Addition, my closest understanding (may not be 100% correct): a word given a role joins the lexicon for reading other words, and a sentence whose words are all known becomes a seen example. The Python original keeps a fixed vocabulary.
 
 Note: the tell bar's existing "new form" path still calls the coder in become.js, which loads a language model through transformers.js (WebGPU or WASM). That was already in the Families page and is unchanged here.
+
+## Coder model off by default
+
+The Qwen2.5-Coder 0.5B coder in become.js now sits behind a "Coder model" checkbox that is off by default, like the TinyLlama teacher. With it off, telling Synthia about a form she doesn't have makes no model download. She says she can't write a form from words alone and asks for an example. The rules-only coder is finish.js: drop an app whose functions are missing, along with asserts for what they must return, and the units build each function from the toolbox and learned abilities, then check it against the examples. Nothing was removed. Ticking the box brings the Qwen path back exactly as it was.
