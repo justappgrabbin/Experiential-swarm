@@ -40,6 +40,8 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
   the trajectory is re-marked from it; the old projection is kept.
 - Hallucination/synesthesia: one ratio per sense layer, inside drive (coupling) vs outside drive (input). Senses per
   dimension: Space hearing, Evolution taste, Being touch, Design smell, Movement seeing.
+- Twin regions (user, Dec 19): ALL of them — it is the whole person. 64 gates, 9 centers, channels, and down through
+  line, color, tone, base: nested (a line inside a gate inside a center), activity flowing within and between levels.
 - Same twin for person, place, thing: origin -> address -> chart -> prior; observations -> fit; 5W slot gives the kind.
 
 ## Milestones (finish in order; each must work in living.html before the next)
@@ -60,5 +62,4 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
   building its descendants live. Done = test_two_environments passes AND every base test still passes AND it runs on the page.
 
 ## Open (ask the user, don't guess)
-- Which nodes are the twin's regions: 64 gates, 9 centers, or other.
 - How far the superimposed life projects before it stops.
