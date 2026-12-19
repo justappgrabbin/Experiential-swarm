@@ -8,6 +8,7 @@
 import { Review, Probe, labels, samples, words, names, localStore, DIMENSION_OF } from "./klein_review.js";
 import { VOWEL, layersOf } from "./transition.js";
 import { kingWenFromMask } from "./kingwen.js";
+import { readMasks } from "./mask_reader.js";
 
 // ---- the equation of what was said: position and relation, not word meaning ----
 // Each word's W role comes from its POSITION (the clause frames it sits in), known word or not. The role gives the
@@ -66,7 +67,7 @@ export function grownProbe(store, user = "me", target = null) {
   try { return new Probe(lex, ex); } catch { const base = { ...labels }; if (target) delete base[target]; return new Probe(base, samples); }
 }
 
-export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), onEquation = () => {}, frameOf = () => "Design") {
+export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), onEquation = () => {}, frameOf = () => "Design", onMasks = () => {}) {
   const frame = frameOf() || "Design", ws = words(text); if (!ws.length) return null;
   const LINK = new Set(["and", "but"]);   // the probe's clause linkers: they join clauses, they are never a slot
   const learned = learnedRoles(store), unknown = ws.filter(w => !LINK.has(w) && !Object.hasOwn(labels, w) && !Object.hasOwn(learned, w));
@@ -74,6 +75,13 @@ export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), o
   if (!unknown.length) { const seen = loadSeen(); if (!seen.includes(text)) { seen.push(text); saveSeen(seen); } }
   const target = unknown[0] ?? reviewable[0];
   host.innerHTML = "";
+  // the masks read first: position and relation by the bit operations, every dimension, led by the swarm's own frame
+  const mr = readMasks(text, frame), maskLine = document.createElement("div"); maskLine.style.cssText = "font-size:12px;color:#ffd38a";
+  if (mr) { const top = [...mr.reading.relations].sort((a, b) => b.weight - a.weight).slice(0, 3).map(r => `${r.from}→${r.to}`).join(", ");
+    maskLine.textContent = `masks (${frame}, ${mr.reading.order ?? "sees all"} ${mr.reading.link ?? ""}): gates ${mr.gates.join(" ")} · lines changed ${mr.steps.map(x => x.lines.join("")||"–").join(" | ")}` +
+      (top ? ` · ${top}` : "") + ` · fixed points ${mr.sentencePrimitive.expectedFixed}${mr.sentencePrimitive.primitive ? " (primitive)" : ""}`;
+    onMasks(mr); }
+  host.append(maskLine);
   const eqLine = document.createElement("div"); eqLine.style.cssText = "font-size:12px;color:#a9efda";
   const showEq = (eq, note = "") => { eqLine.textContent = eq.slots.length ? `equation${note} (from ${eq.frame}): ${eq.roles} → ${eq.vowels} → ${eq.primitives}` +
       (eq.gates.length ? ` → gate ${eq.gates.map(g => g.gate + " " + g.glyph).join(", ")}` : "") : ""; onEquation(eq); };

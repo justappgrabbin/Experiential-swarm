@@ -39,3 +39,9 @@ My closest understanding (may not be 100% correct): Being has no pack, so a "whe
 ## Equation frame comes from the swarm
 
 The equation reader takes its frame from `S.leader`, the dimension the swarm leads with right now. The swarm sets that itself every step from its units (`OPS.leadingDimension`) unless someone pins it with the Lead selector. Nothing has to be specified. Where Being sits depends on the frame. My closest understanding (may not be 100% correct): the two 5W keys in the sources are the two positions, not a conflict. In the Design and Evolution frames, when = Being (Klein files, Colors p.40). In the others, where = Being (Spacetime spec-locked key). Example: "he travels home tomorrow" → O A I E from Evolution, O A E I from Movement. It still asks about words it can't place.
+
+## Mask reading first (mask_reader.js)
+
+What is said is read by its masks before any word meaning. Each word becomes a 6-bit mask, and all five dimensions read the set of masks through their own order and link, using `relationsIn` from dimensions.js unchanged: Movement uses King Wen (LEADS TO), Evolution uses Mawangdui (NEAR), Being uses Fuxi (CONTAINS), Design uses EXPRESSES, Space uses WHO. The swarm's leading dimension decides which reading leads. Between consecutive words it records which lines change (`changed` from calculator.js). Primitivity follows Puder & Parzanchevski, "Measure preserving words are primitive" (JAMS 2015): random permutations are substituted for each symbol and fixed points counted. A primitive word averages 1, anything else averages more. Checked: x → 1.00, x·x → 2, (xy)² → 1.98. The reading goes into the swarm's knowing as evidence. The 5W line and the asking stay below it.
+
+My closest understanding (may not be 100% correct): a letter's mask is the low six bits of its character code, a word's mask is the XOR of its letters, and the fixed-point average is a sampled estimate.
