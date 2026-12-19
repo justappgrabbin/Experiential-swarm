@@ -1,0 +1,117 @@
+composed plan selections: 512 /1000; control 500; recorded practice events: 2
+✔ independent partial skills combine without fabricating a completed practice event (30.940416ms)
+✔ voice adapter drives real body and receives measured consequence (24.194541ms)
+✔ invalid action cannot move body; missing weights fail explicitly (8.033925ms)
+✔ fenced model choice is accepted and measured primitive activity reaches recollection (6.854525ms)
+✔ ambiguous multiple choices do not enact anything (1.2794ms)
+✔ web view and voice share actual body; private journal not served (70.34596ms)
+✔ body highlights only units active on latest tick, not stale outputs (42.580615ms)
+✔ activity is actual execution evidence, including successful undefined outputs (11.946625ms)
+{
+  status: 'goal-observed',
+  trace: [
+    { action: 'absorb', receipt: [Object] },
+    { action: 'replace', receipt: [Object] }
+  ]
+}
+✔ unexpected observed consequence changes remaining procedure (4.186038ms)
+idle rehearsal, undefined comparison, and manual practice provenance verified
+✔ idle-provenance.test.mjs (251.236339ms)
+Matched draws: peer 500 -> 524; control 500; knowledge projection: [["joe",[{"from":"joe","to":"joe","relation":"practiced","metadata":{"event":"[\"transfer\",3]","delta":1}},{"from":"joe","to":"peer","relation":"received","metadata":{"event":"[\"transfer\",3]","delta":0.1}}]]]
+✔ verified gain changes unfamiliar action selection without exposing episode or practice credit (39.077345ms)
+✔ streamed import verifies bytes and cleans failed downloads (50.071773ms)
+✔ local import checks header and digest, rejects corrupt input without replacing verified copy (26.402234ms)
+Matched draws: peer 500 -> 524; different gate, reversed roles and different purpose remain 500
+✔ morphology.test.mjs (169.61862ms)
+{
+  "test": "DOM and Canvas API harness, not actual screenshot",
+  "before": {
+    "units": 55,
+    "tick": 0,
+    "tissue": 0
+  },
+  "after": {
+    "units": 55,
+    "tick": 17,
+    "tissue": 1.8900000000000003,
+    "reserve": 104.70000000000005,
+    "spent": 8.480000000000006,
+    "waste": 16.930000000000014,
+    "intake": 132,
+    "bonds": 0
+  },
+  "storage": "localStorage",
+  "drawCalls": 545,
+  "voice": "deterministic"
+}
+✔ exact embedded HTML script runs controls and real swarm in a DOM/canvas harness; persistent replay (630.931105ms)
+✔ missing local inference never fabricates a TinyLlama utterance (10.855347ms)
+Earned bonds: 6; actual local cache splices: 89; ticks: 180
+✔ feeding executes real DynamicSwarm, local uptake, tissue and conservation (419.573576ms)
+✔ different food inputs change measured primitive outputs; voice is material not authority (19.680874ms)
+✔ replay restores observed state exactly, and sensor provenance is explicit (71.318706ms)
+✔ local numeric buffers splice only along earned swarm bonds and remain bounded (403.754466ms)
+✔ meal feedback cannot reward a different utterance or unexecuted meal (8.719873ms)
+✔ peer-boundary.test.mjs (189.368756ms)
+private grown capability executes locally, absent from existing and new peers, undo verified
+✔ peer-isolation.test.mjs (161.992899ms)
+[
+  {
+    "kind": "speech",
+    "from": "experienced",
+    "to": "learner",
+    "text": "Try Tokenizer then Iterator",
+    "id": 1
+  },
+  {
+    "kind": "practice",
+    "agent": "learner",
+    "utterance": 1,
+    "helper": "experienced",
+    "first": "Tokenizer",
+    "second": "Iterator",
+    "acquired": true,
+    "id": 2
+  },
+  {
+    "kind": "practice",
+    "agent": "learner",
+    "utterance": 1,
+    "helper": "experienced",
+    "first": "Tokenizer",
+    "second": "Iterator",
+    "acquired": false,
+    "id": 3
+  }
+]
+✔ peer-learning.test.mjs (190.136195ms)
+{
+  before: 500,
+  after: 524,
+  control: 500,
+  plans: [ [ 'evaporate' ], [ 'absorb', 'squeeze' ] ]
+}
+✔ compose from perceived action contracts, not supplied procedures (99.085502ms)
+three rehearsal encounters do not satisfy request bond threshold; real encounter counted separately
+✔ practice-relationships.test.mjs (227.660161ms)
+request failure, practice success, subsequent real success verified
+✔ provenance.test.mjs (172.156963ms)
+✔ resident loopback transport carries real body consequences across two turns (fixture HTTP server) (90.260315ms)
+✔ owned resident process starts, serves body turn, and shuts down (fixture executable) (384.559647ms)
+local nested and asynchronous dispatch verified; peer and global dispatch denied
+✔ scoped-dispatch.test.mjs (162.52381ms)
+observed successful request encounter after rehearsal; no causal transfer claim
+✔ transfer-observation.test.mjs (195.576628ms)
+✔ only host-verified enacted consequences distribute gains; replay is idempotent (3.077967ms)
+✔ multiple turns retain the same live body and durable correlated evidence (25.538781ms)
+✔ host records forecasts, denied actions, monitor consequences and recall separately (2.239142ms)
+✔ interrupted action is never replayed; recollection cannot precede a terminal outcome (3.188177ms)
+✔ restart retains forecasts, assistance and independent recollection without exposing journal (2.845724ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1889.009466

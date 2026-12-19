@@ -1,0 +1,181 @@
+TAP version 13
+# composed plan selections: 512 /1000; control 500; recorded practice events: 2
+# Subtest: independent partial skills combine without fabricating a completed practice event
+ok 1 - independent partial skills combine without fabricating a completed practice event
+  ---
+  duration_ms: 43.743712
+  type: 'test'
+  ...
+# Subtest: voice adapter drives real body and receives measured consequence
+ok 2 - voice adapter drives real body and receives measured consequence
+  ---
+  duration_ms: 27.287967
+  type: 'test'
+  ...
+# Subtest: invalid action cannot move body; missing weights fail explicitly
+ok 3 - invalid action cannot move body; missing weights fail explicitly
+  ---
+  duration_ms: 12.122945
+  type: 'test'
+  ...
+# {
+#   status: 'goal-observed',
+#   trace: [
+#     { action: 'absorb', receipt: [Object] },
+#     { action: 'replace', receipt: [Object] }
+#   ]
+# }
+# Subtest: unexpected observed consequence changes remaining procedure
+ok 4 - unexpected observed consequence changes remaining procedure
+  ---
+  duration_ms: 5.905386
+  type: 'test'
+  ...
+# idle rehearsal, undefined comparison, and manual practice provenance verified
+# Subtest: idle-provenance.test.mjs
+ok 4 - idle-provenance.test.mjs
+  ---
+  duration_ms: 140.362487
+  type: 'test'
+  ...
+# Matched draws: peer 500 -> 524; control 500; knowledge projection: [["joe",[{"from":"joe","to":"joe","relation":"practiced","metadata":{"event":"[\\"transfer\\",3]","delta":1}},{"from":"joe","to":"peer","relation":"received","metadata":{"event":"[\\"transfer\\",3]","delta":0.1}}]]]
+# Subtest: verified gain changes unfamiliar action selection without exposing episode or practice credit
+ok 6 - verified gain changes unfamiliar action selection without exposing episode or practice credit
+  ---
+  duration_ms: 21.438213
+  type: 'test'
+  ...
+# Matched draws: peer 500 -> 524; different gate, reversed roles and different purpose remain 500
+# Subtest: morphology.test.mjs
+ok 6 - morphology.test.mjs
+  ---
+  duration_ms: 109.686905
+  type: 'test'
+  ...
+# Subtest: peer-boundary.test.mjs
+ok 7 - peer-boundary.test.mjs
+  ---
+  duration_ms: 148.109739
+  type: 'test'
+  ...
+# private grown capability executes locally, absent from existing and new peers, undo verified
+# Subtest: peer-isolation.test.mjs
+ok 8 - peer-isolation.test.mjs
+  ---
+  duration_ms: 146.03509
+  type: 'test'
+  ...
+# [
+#   {
+#     "kind": "speech",
+#     "from": "experienced",
+#     "to": "learner",
+#     "text": "Try Tokenizer then Iterator",
+#     "id": 1
+#   },
+#   {
+#     "kind": "practice",
+#     "agent": "learner",
+#     "utterance": 1,
+#     "helper": "experienced",
+#     "first": "Tokenizer",
+#     "second": "Iterator",
+#     "acquired": true,
+#     "id": 2
+#   },
+#   {
+#     "kind": "practice",
+#     "agent": "learner",
+#     "utterance": 1,
+#     "helper": "experienced",
+#     "first": "Tokenizer",
+#     "second": "Iterator",
+#     "acquired": false,
+#     "id": 3
+#   }
+# ]
+# Subtest: peer-learning.test.mjs
+ok 9 - peer-learning.test.mjs
+  ---
+  duration_ms: 117.057303
+  type: 'test'
+  ...
+# {
+#   before: 500,
+#   after: 524,
+#   control: 500,
+#   plans: [ [ 'evaporate' ], [ 'absorb', 'squeeze' ] ]
+# }
+# Subtest: compose from perceived action contracts, not supplied procedures
+ok 11 - compose from perceived action contracts, not supplied procedures
+  ---
+  duration_ms: 83.288482
+  type: 'test'
+  ...
+# three rehearsal encounters do not satisfy request bond threshold; real encounter counted separately
+# Subtest: practice-relationships.test.mjs
+ok 11 - practice-relationships.test.mjs
+  ---
+  duration_ms: 151.12562
+  type: 'test'
+  ...
+# request failure, practice success, subsequent real success verified
+# Subtest: provenance.test.mjs
+ok 12 - provenance.test.mjs
+  ---
+  duration_ms: 148.153156
+  type: 'test'
+  ...
+# local nested and asynchronous dispatch verified; peer and global dispatch denied
+# Subtest: scoped-dispatch.test.mjs
+ok 13 - scoped-dispatch.test.mjs
+  ---
+  duration_ms: 127.98314
+  type: 'test'
+  ...
+# observed successful request encounter after rehearsal; no causal transfer claim
+# Subtest: transfer-observation.test.mjs
+ok 14 - transfer-observation.test.mjs
+  ---
+  duration_ms: 125.935078
+  type: 'test'
+  ...
+# Subtest: only host-verified enacted consequences distribute gains; replay is idempotent
+ok 16 - only host-verified enacted consequences distribute gains; replay is idempotent
+  ---
+  duration_ms: 2.071923
+  type: 'test'
+  ...
+# Subtest: multiple turns retain the same live body and durable correlated evidence
+ok 17 - multiple turns retain the same live body and durable correlated evidence
+  ---
+  duration_ms: 37.774728
+  type: 'test'
+  ...
+# Subtest: host records forecasts, denied actions, monitor consequences and recall separately
+ok 18 - host records forecasts, denied actions, monitor consequences and recall separately
+  ---
+  duration_ms: 2.076306
+  type: 'test'
+  ...
+# Subtest: interrupted action is never replayed; recollection cannot precede a terminal outcome
+ok 19 - interrupted action is never replayed; recollection cannot precede a terminal outcome
+  ---
+  duration_ms: 14.305089
+  type: 'test'
+  ...
+# Subtest: restart retains forecasts, assistance and independent recollection without exposing journal
+ok 20 - restart retains forecasts, assistance and independent recollection without exposing journal
+  ---
+  duration_ms: 14.770764
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 871.476333

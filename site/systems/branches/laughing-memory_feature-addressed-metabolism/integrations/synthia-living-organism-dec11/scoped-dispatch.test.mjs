@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {DynamicSwarm} from './dynamic_swarm.mjs';
+import {call} from './primitives.mjs';
+const a=new DynamicSwarm(), b=new DynamicSwarm();
+a.localPrimitives.set('private-double',{name:'private-double',run:x=>x*2,probes:[]});
+assert.deepEqual(a.callPrimitive('Mapper',[[2,3],'private-double']),[4,6]);
+assert.equal(a.callPrimitive('Combinator',['private-double','private-double',3]),12);
+assert.deepEqual(await a.callPrimitive('AsyncAll',[['private-double',4],['I',7]]),[8,7]);
+assert.throws(()=>b.callPrimitive('Mapper',[[2],'private-double']),/no primitive/);
+await assert.rejects(b.callPrimitive('AsyncAll',[['private-double',4]]),/no primitive/);
+assert.throws(()=>call('Mapper',[[2],'private-double']),/no primitive/);
+console.log('local nested and asynchronous dispatch verified; peer and global dispatch denied');

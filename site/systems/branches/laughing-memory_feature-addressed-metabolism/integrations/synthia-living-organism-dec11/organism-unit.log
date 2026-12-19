@@ -1,0 +1,11 @@
+✔ feeding executes real DynamicSwarm, local uptake, tissue and conservation (354.814337ms)
+✔ different food inputs change measured primitive outputs; voice is material not authority (16.756031ms)
+✔ replay restores observed state exactly, and sensor provenance is explicit (111.160406ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 670.778624

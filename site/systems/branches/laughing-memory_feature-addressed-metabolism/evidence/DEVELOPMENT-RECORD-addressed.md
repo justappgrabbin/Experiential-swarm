@@ -1,0 +1,3 @@
+2026-12-16 — meaningful progress; consecutive no-progress counter: 0.
+Original GitHub publication verified (main 10faceffda5c164cb8b24162272bb6cd69d0ef21).
+Addressed metabolism branch: build, 36 existing cumulative tests, 8 adventure tests and 6 addressed/capture tests passed on Node 24.24.0. Actual native canvas renderer produced before/after PNGs; browser launch failed because distro Chromium wrapper points to missing binary. Local Ollama probe refused connection; no GGUF/llama-cli found. Original archive and atlas unchanged. Chart fixture only; source cognitive mappings not invented. Next: run this same HTML on Android and CPU GGUF with real world action/outcome loop, then extend proven local rules using authoritative mapping rather than semantic guesswork.

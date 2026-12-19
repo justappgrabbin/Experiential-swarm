@@ -1,0 +1,193 @@
+TAP version 13
+# composed plan selections: 512 /1000; control 500; recorded practice events: 2
+# Subtest: independent partial skills combine without fabricating a completed practice event
+ok 1 - independent partial skills combine without fabricating a completed practice event
+  ---
+  duration_ms: 21.306183
+  type: 'test'
+  ...
+# Subtest: voice adapter drives real body and receives measured consequence
+ok 2 - voice adapter drives real body and receives measured consequence
+  ---
+  duration_ms: 19.509676
+  type: 'test'
+  ...
+# Subtest: invalid action cannot move body; missing weights fail explicitly
+ok 3 - invalid action cannot move body; missing weights fail explicitly
+  ---
+  duration_ms: 8.162383
+  type: 'test'
+  ...
+# {
+#   status: 'goal-observed',
+#   trace: [
+#     { action: 'absorb', receipt: [Object] },
+#     { action: 'replace', receipt: [Object] }
+#   ]
+# }
+# Subtest: unexpected observed consequence changes remaining procedure
+ok 4 - unexpected observed consequence changes remaining procedure
+  ---
+  duration_ms: 5.242129
+  type: 'test'
+  ...
+# idle rehearsal, undefined comparison, and manual practice provenance verified
+# Subtest: idle-provenance.test.mjs
+ok 4 - idle-provenance.test.mjs
+  ---
+  duration_ms: 112.498902
+  type: 'test'
+  ...
+# Matched draws: peer 500 -> 524; control 500; knowledge projection: [["joe",[{"from":"joe","to":"joe","relation":"practiced","metadata":{"event":"[\\"transfer\\",3]","delta":1}},{"from":"joe","to":"peer","relation":"received","metadata":{"event":"[\\"transfer\\",3]","delta":0.1}}]]]
+# Subtest: verified gain changes unfamiliar action selection without exposing episode or practice credit
+ok 6 - verified gain changes unfamiliar action selection without exposing episode or practice credit
+  ---
+  duration_ms: 14.574918
+  type: 'test'
+  ...
+# Subtest: local import checks header and digest, rejects corrupt input without replacing verified copy
+ok 7 - local import checks header and digest, rejects corrupt input without replacing verified copy
+  ---
+  duration_ms: 26.86685
+  type: 'test'
+  ...
+# Matched draws: peer 500 -> 524; different gate, reversed roles and different purpose remain 500
+# Subtest: morphology.test.mjs
+ok 7 - morphology.test.mjs
+  ---
+  duration_ms: 61.830254
+  type: 'test'
+  ...
+# Subtest: peer-boundary.test.mjs
+ok 8 - peer-boundary.test.mjs
+  ---
+  duration_ms: 80.936595
+  type: 'test'
+  ...
+# private grown capability executes locally, absent from existing and new peers, undo verified
+# Subtest: peer-isolation.test.mjs
+ok 9 - peer-isolation.test.mjs
+  ---
+  duration_ms: 99.162894
+  type: 'test'
+  ...
+# [
+#   {
+#     "kind": "speech",
+#     "from": "experienced",
+#     "to": "learner",
+#     "text": "Try Tokenizer then Iterator",
+#     "id": 1
+#   },
+#   {
+#     "kind": "practice",
+#     "agent": "learner",
+#     "utterance": 1,
+#     "helper": "experienced",
+#     "first": "Tokenizer",
+#     "second": "Iterator",
+#     "acquired": true,
+#     "id": 2
+#   },
+#   {
+#     "kind": "practice",
+#     "agent": "learner",
+#     "utterance": 1,
+#     "helper": "experienced",
+#     "first": "Tokenizer",
+#     "second": "Iterator",
+#     "acquired": false,
+#     "id": 3
+#   }
+# ]
+# Subtest: peer-learning.test.mjs
+ok 10 - peer-learning.test.mjs
+  ---
+  duration_ms: 96.639596
+  type: 'test'
+  ...
+# {
+#   before: 500,
+#   after: 524,
+#   control: 500,
+#   plans: [ [ 'evaporate' ], [ 'absorb', 'squeeze' ] ]
+# }
+# Subtest: compose from perceived action contracts, not supplied procedures
+ok 12 - compose from perceived action contracts, not supplied procedures
+  ---
+  duration_ms: 47.009125
+  type: 'test'
+  ...
+# three rehearsal encounters do not satisfy request bond threshold; real encounter counted separately
+# Subtest: practice-relationships.test.mjs
+ok 12 - practice-relationships.test.mjs
+  ---
+  duration_ms: 98.557225
+  type: 'test'
+  ...
+# request failure, practice success, subsequent real success verified
+# Subtest: provenance.test.mjs
+ok 13 - provenance.test.mjs
+  ---
+  duration_ms: 91.575579
+  type: 'test'
+  ...
+# Subtest: resident loopback transport carries real body consequences across two turns (fixture HTTP server)
+ok 15 - resident loopback transport carries real body consequences across two turns (fixture HTTP server)
+  ---
+  duration_ms: 63.712731
+  type: 'test'
+  ...
+# local nested and asynchronous dispatch verified; peer and global dispatch denied
+# Subtest: scoped-dispatch.test.mjs
+ok 15 - scoped-dispatch.test.mjs
+  ---
+  duration_ms: 82.201688
+  type: 'test'
+  ...
+# observed successful request encounter after rehearsal; no causal transfer claim
+# Subtest: transfer-observation.test.mjs
+ok 16 - transfer-observation.test.mjs
+  ---
+  duration_ms: 129.383257
+  type: 'test'
+  ...
+# Subtest: only host-verified enacted consequences distribute gains; replay is idempotent
+ok 18 - only host-verified enacted consequences distribute gains; replay is idempotent
+  ---
+  duration_ms: 2.111151
+  type: 'test'
+  ...
+# Subtest: multiple turns retain the same live body and durable correlated evidence
+ok 19 - multiple turns retain the same live body and durable correlated evidence
+  ---
+  duration_ms: 21.596943
+  type: 'test'
+  ...
+# Subtest: host records forecasts, denied actions, monitor consequences and recall separately
+ok 20 - host records forecasts, denied actions, monitor consequences and recall separately
+  ---
+  duration_ms: 3.670303
+  type: 'test'
+  ...
+# Subtest: interrupted action is never replayed; recollection cannot precede a terminal outcome
+ok 21 - interrupted action is never replayed; recollection cannot precede a terminal outcome
+  ---
+  duration_ms: 6.528848
+  type: 'test'
+  ...
+# Subtest: restart retains forecasts, assistance and independent recollection without exposing journal
+ok 22 - restart retains forecasts, assistance and independent recollection without exposing journal
+  ---
+  duration_ms: 7.206035
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 749.135478

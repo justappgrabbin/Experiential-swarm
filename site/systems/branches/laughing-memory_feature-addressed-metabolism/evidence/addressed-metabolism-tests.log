@@ -1,0 +1,16 @@
+{"gate":19,"accepted":4,"waste":14,"processed":4,"rejected":4,"differentiated":[{"id":1,"form":"list","growth":0.18}],"tissue":0.18,"reserve":3.1799999999999997,"bonds":0}
+✔ all 64 gate routes use actual local connection rules; no semantic valence invented (12.643258ms)
+✔ full addresses roundtrip untouched including structured arcAxis and extra semantic vocabulary (2.88112ms)
+✔ food routed to real cells; local actual output determines differentiated form and adverse outcomes (213.00586ms)
+✔ address selects recipient tissue, not just a label; unsupported data is not ingested (3.357674ms)
+{"mode":"exact built DOM/canvas harness, not screenshot","tick":35,"accepted":4,"waste":14,"counts":{"processed":4,"rejected":4,"tissueGained":0.18},"tissue":0.18,"drawCalls":545,"forms":["list"],"replayed":true}
+✔ original scene and new addressed feeding controls execute in exact compiled DOM/canvas harness (1036.834044ms)
+✔ native canvas captures exact scene before and after addressed food (1699.214911ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2844.2759

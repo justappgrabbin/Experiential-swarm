@@ -1,0 +1,22 @@
+10 adventure bridge assertions passed
+✔ src/simulation/adventureBridge.test.mjs (122.337372ms)
+agent transition tests passed
+✔ src/simulation/agentTransitions.test.mjs (113.945088ms)
+5 chart constraint tests passed
+✔ src/simulation/chartConstraints.test.mjs (112.222146ms)
+{"adventureTick":1,"bodyTick":2,"units":55,"intake":12,"tissue":0.26999999999999996}
+✔ chart-gated adventure enacts metabolism on the recovered organism and replays it (35.960244ms)
+✔ only explicit supported local body events are accepted (0.549611ms)
+✔ chart boundary also governs addressed feeding, with exact replay (80.967796ms)
+11 simulation behavior assertions passed
+✔ src/simulation/simState.test.mjs (121.521313ms)
+LivingSwarm adapter assertions passed
+✔ src/simulation/swarmAdventureAdapter.test.mjs (127.492384ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 317.933537

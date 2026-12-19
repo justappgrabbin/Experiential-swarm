@@ -1,0 +1,67 @@
+{
+  "mode": "exact original scene rendered with native @napi-rs/canvas in DOM harness; NOT browser screenshot",
+  "width": 430,
+  "height": 480,
+  "tick": 35,
+  "counts": {
+    "processed": 4,
+    "rejected": 4,
+    "tissueGained": 0.18
+  },
+  "forms": [
+    {
+      "unitId": 1,
+      "unitAddress": {
+        "planetary": "Earth",
+        "dimension": "Evolution",
+        "gate": 19,
+        "line": 1,
+        "color": 6,
+        "tone": 6,
+        "base": 2,
+        "degree": 8,
+        "minute": 32,
+        "second": 43,
+        "arc": 63,
+        "zodiac": "Aquarius",
+        "house": null,
+        "side": "Personality",
+        "longitude": 308.5454545454545
+      },
+      "form": "list",
+      "growth": 0.18,
+      "latest": {
+        "mealId": 0,
+        "tick": 28,
+        "address": {
+          "planetary": "Earth",
+          "dimension": "Evolution",
+          "gate": 19,
+          "line": 1,
+          "color": 6,
+          "tone": 6,
+          "base": 2,
+          "degree": 8,
+          "minute": 32,
+          "second": 43,
+          "arc": 63,
+          "zodiac": "Aquarius",
+          "house": 11,
+          "side": "Personality",
+          "longitude": 308.5454545454545,
+          "source": "synthetic ascendant 0: software test, not natal chart"
+        },
+        "form": "list",
+        "delta": 0.044999999999999984
+      }
+    }
+  ],
+  "resources": {
+    "reserve": 3.1799999999999997,
+    "tissue": 0.18,
+    "waste": 14,
+    "spent": 0.64,
+    "intake": 18
+  },
+  "drawCalls": 56238
+}
