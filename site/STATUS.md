@@ -49,6 +49,16 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 4. Twin: Epileptor dynamics inside each unit; four fields as nested masks; fit from activity; 61 recall; collapse.
 5. Picture: full HexCodec so the clusters form the image (no scrapbooking).
 
+## Milestone 1 — findings so far (Dec 19)
+- live-morphogenesis-v64g (Codex3 branch, Nov 26) vs base: 21 files identical, 5 differ, 2 new (two_environments.js, test).
+- Both sides moved on: the base has newer work v64g lacks (hostworld passages and XNOR world checks, host validations,
+  runHost changes); v64g has the live pieces the base lacks: `enterLive` (morphogenesis.js: the search runs as a generator
+  so units move toward their sources every frame while it builds), `matchesGoal` + generator `constructRounds`
+  (unitbuild.js), `resolve` export and `runHost(host, { entry })` (lifecycle.js).
+- Plan: the base stays the body. Add v64g's live pieces into the base files (merge, no replacement), keep the v64g copies
+  beside, bring in two_environments.js + its test, then call enterLive from living.html so the page shows the swarm
+  building its descendants live. Done = test_two_environments passes AND every base test still passes AND it runs on the page.
+
 ## Open (ask the user, don't guess)
 - Which nodes are the twin's regions: 64 gates, 9 centers, or other.
 - How far the superimposed life projects before it stops.
