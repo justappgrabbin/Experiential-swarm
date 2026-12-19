@@ -1,0 +1,35 @@
+PASS 64 masks, 384 flips, 24576 binary cases, 7 examples + 57 held-out outputs
+PASS schemas, invalid values, line ablation, contradiction, ambiguity and native XNOR
+PASS nested execution, replay, changed result rejected, reuse scope
+{
+  node: 'v24.24.0',
+  platform: 'linux',
+  arch: 'x64',
+  p50ms: 1.3596540000000061,
+  p95ms: 2.82669199999998,
+  peakProcessKiB: 64492,
+  generated: 175,
+  unique: 95,
+  tableEntries: 11136
+}
+PASS ring 21,17,9,6,7,8,19 / 10,1,1,1,1,1,1 / 1,1,1,1,1,1,1 / 1,1,1,1,1,1,1 / 1,1,1,1,1,1,1 / 1,1,1,1,1,1,1 70 messages 4620 payload bytes
+PASS disconnected, missing line, ambiguity, conflicting examples
+PASS Synthia-Tool 7 seen + 57 held out, live and exported, replay, altered trace refused
+PASS Contact-Child 7 seen + 57 held out, live and exported, replay, altered trace refused
+PASS parity for 1–7 units {
+  p50ms: 10.22746600000005,
+  p95ms: 11.603069999999889,
+  peakProcessKiB: 126392,
+  node: 'v24.24.0'
+}
+158.0.8127.0 []
+PASS disconnected, round playback, executable download
+input
+001101
+reverse
+101100
+nuclear
+011110
+flip 3
+011010 Run saved locally.
+PASS offline file, composition, 390px width, reload, replay, export/import

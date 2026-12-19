@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {PeerLearning} from './peer-learning.mjs';
+import {DynamicSwarm} from './dynamic_swarm.mjs';
+const world=new PeerLearning(()=>true);
+for(const id of ['a','b','c']) world.register(id,new DynamicSwarm());
+const a=world.actor('a'), b=world.actor('b'), c=world.actor('c');
+assert.equal(a.evidence,undefined);
+assert.equal(a.register,undefined);
+assert.equal(a.speak('b','Try Tokenizer then Iterator'),true);
+assert.deepEqual(c.perceive('b'),[]);
+const [speech]=b.perceive();
+assert.throws(()=>c.practice(speech.id,'Tokenizer','Iterator'),/not perceived/);
+assert.equal(b.practice(speech.id,'Tokenizer','Iterator').acquired,true);
+assert.equal(b.knowledge()[0].helper,'a');
+assert.deepEqual(c.knowledge('b'),[]);
+assert.equal(Object.isFrozen(a),true);
+assert.equal(world.evidence()[0].from,'a');

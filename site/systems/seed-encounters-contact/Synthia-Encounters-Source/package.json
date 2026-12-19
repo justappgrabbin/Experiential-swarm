@@ -1,0 +1,1 @@
+{"name":"synthia-encounters","private":true,"type":"module","scripts":{"test":"node test.mjs","build":"node build.mjs"},"devDependencies":{"esbuild":"0.28.2"}}

@@ -1,0 +1,48 @@
+<style>
+#ql{color:#eaf3fe;background:#080c16;min-height:100vh;font:15px/1.45 system-ui;padding:15px max(15px,calc((100vw - 930px)/2)) 60px;--q:#8aeadd}
+#ql *{box-sizing:border-box}#ql .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#ql button,#ql input,#ql select,#backQ{font:inherit;color:#daebfc;background:#131e30;border:1px solid #30405a;border-radius:12px;min-height:42px;padding:9px 13px;cursor:pointer;width:auto;margin:0}
+#ql .go{background:var(--q);color:#09232a;font-weight:700;flex:1;min-width:130px}
+#ql h1{font:400 clamp(27px,5vw,43px)/1.1 Georgia;margin:10px 0 6px}
+#ql small,#ql p{color:#abbcd5;font-size:13px;margin:5px 0}#ql b,#ql strong{color:var(--q)}
+#ql .stage{position:relative;margin:14px 0;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1a2240,#090f20 72%);border:1px solid #243049}
+#qCanvas{display:block;width:100%;height:clamp(285px,41vh,440px);touch-action:none;cursor:crosshair;background:none}
+#ql .overlay{position:absolute;inset:13px 16px auto;pointer-events:none;font-size:12px}
+#ql .hint{position:absolute;bottom:11px;text-align:center;width:100%;font-size:12px;color:#b8c8df;pointer-events:none}
+#ql details{margin-top:14px;border-top:1px solid #26364d;padding-top:12px}#ql summary{cursor:pointer}
+#ql .senses{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+#ql label{color:#c4d4e8;font:13px system-ui;display:block}
+#ql input[type=range]{display:block;width:100%;padding:0;min-height:28px;accent-color:#87dfef}
+#ql input[type=text]{width:100%;min-width:0;cursor:text;margin:6px 0}
+#ql .data{padding:14px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#ql .data span{display:block;font-size:12px;color:#adc3db}
+#ql .data b{font:500 clamp(17px,3vw,24px) monospace}
+#ql .box{background:#101a2b;padding:14px;border-radius:14px;margin-top:14px}
+#ql .link{font-size:12px;min-height:35px;padding:6px 10px}#ql .faint{font:11px monospace;letter-spacing:2px;color:#90c9eb}
+#ql pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:330px;overflow:auto}
+#ql button:disabled{opacity:.5}#ql button:hover{border-color:var(--q)}
+#ql .history{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}
+#ql #qMsg{font-size:14px;color:#dcecff;min-height:42px}
+#ql [hidden]{display:none!important}
+</style>
+<div id="ql">
+<div class="bar"><div class="faint">SYNTHIA / YOU-N-I-VERSE</div><button class="link" id="qOpen">Full workspace ↗</button></div>
+<h1>Morphment</h1><p>Teach the Swarm how a surface responds. Try A, then B, then A again.</p>
+<div class="stage"><canvas id="qCanvas" aria-label="Touch and drag vertically to compress the luminous filament body"></canvas>
+<div class="bar overlay"><b id="qName">Resting</b><span id="qDef"></span></div>
+<div class="hint">Press and drag down to deform · release to recover</div></div>
+<div class="bar"><select id="qSample" aria-label="Simulated specimen"><option value="0">Sample A</option><option value="1">Sample B</option><option value="2">Sample C</option></select><button class="go" id="qLearn" disabled>Absorb & express</button></div>
+<div class="senses"><label>Pressure <b id="qPV"></b><input id="qP" type="range" min="0" max="100" value="55"></label><label>Tone strength <b id="qTV"></b><input id="qT" type="range" min="0" max="100" value="60"></label></div>
+<div class="bar"><button id="qSound" class="link">Hear tone</button><small id="qSave"></small></div>
+<div class="box"><div id="qMsg" role="status">Loading journal…</div><div class="data" id="qData"></div>
+<small id="qTest"></small><div class="history" id="qHistory"></div><p id="qMemory"></p></div>
+<details><summary>Words & local LLM</summary>
+<p>Name the quality in your own words before absorption. The local Klein engine records associations. A connected model can choose the first probe and suggest a name.</p>
+<input id="qWord" type="text" maxlength="45" placeholder="Your word or phrase" aria-label="Word or phrase">
+<label>Local OpenAI-compatible server port<input type="text" id="qPort" value="1234"></label><input type="text" id="qModel" placeholder="Loaded model ID" aria-label="Loaded model ID">
+<button id="qAsk">Ask local model</button><p id="qLLM">Disconnected. Only on request, the last measured gains and your phrase go to 127.0.0.1. Requires a running server allowing browser requests.</p>
+</details>
+<details><summary>Inspect the experiment</summary><p>Three simulated surfaces. Each unit probes one property at 100%, 50% and 25% amplitude. Together measures the extra displacement from simultaneous pressure and tone. Recovery is the fraction retained per 1/30 s. Tone strength drives the same oscillator amplitude used by optional audio. Drag distance simulates force.</p>
+<p>Eight new input pairs test the learned model against the simulator. The control removes the interaction term. The luminous strands visualize the response, with four labeled receptors and their associations. No birth or hexagram assignments are inferred.</p>
+<button id="qExport">Export trial history</button><pre id="qLog"></pre></details>
+</div>

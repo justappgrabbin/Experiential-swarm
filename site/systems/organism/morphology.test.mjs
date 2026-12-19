@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {SkillMesh} from './skill-mesh.mjs';
+const m=new SkillMesh();
+m.join('joe',[{gate:48}]);m.join('peer',[{gate:48}]);m.join('control',[{gate:16}]);
+const wipe={verb:'wipe',predicate:'remove',what:'water',from:'surface',why:'dry'};
+const absorb={...wipe,verb:'absorb'};
+const inspect={...wipe,verb:'inspect',predicate:'observe'};
+const reversed={...absorb,what:'surface',from:'water'};
+const count=(id,actions)=>Array.from({length:1000},(_,i)=>m.chooseMorphology(id,'clean',actions,()=> (i+.5)/1000)).filter(x=>x===actions[0]).length;
+assert.equal(count('peer',[absorb,inspect]),500);
+m.record({id:'one',actor:'joe',gate:48,skill:'clean',action:'wipe',gain:1,morphology:wipe});
+assert.equal(count('peer',[absorb,inspect]),524);
+assert.equal(count('control',[absorb,inspect]),500);
+assert.equal(count('peer',[reversed,inspect]),500);
+assert.equal(count('peer',[{...absorb,why:'other'},inspect]),500);
+assert.equal(m.get('peer').skills.get('clean').get('wipe'),.1);
+console.log('Matched draws: peer 500 -> 524; different gate, reversed roles and different purpose remain 500');

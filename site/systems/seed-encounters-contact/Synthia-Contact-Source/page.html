@@ -1,0 +1,143 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Synthia · Contact lab</title>
+<style>
+*{box-sizing:border-box}body{background:#101c21;color:#eaf2ef;font:16px/1.5 system-ui;margin:0}main{max-width:930px;margin:auto;padding:28px 5%}header,small,summary{color:#93dfcd}header{font:700 13px monospace;letter-spacing:3px}h1{font:normal clamp(34px,6vw,54px) Georgia;margin:18px 0 0}p{color:#bed0d1;margin:8px 0 18px}section{border-top:1px solid #395054;padding:18px 0}article{display:grid;grid-template-columns:1fr 1fr;gap:32px}input,textarea,select,button{font:16px monospace;color:inherit;background:#192e35;padding:11px;border:1px solid #456167;border-radius:6px;width:100%;margin:5px 0 12px}button,summary{cursor:pointer}button{font:600 16px system-ui}button:hover{border-color:#8ae5cb}#go{background:#a1ead6;color:#112928}textarea{height:132px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#out{font:32px monospace;color:#ffcf88}#route div{padding:10px 0;border-bottom:1px solid #385054;display:flex;justify-content:space-between}#route b{font:19px monospace}label{display:block}input[type=checkbox]{width:auto}article>*{min-width:0}@media(max-width:670px){article{display:block}main{padding-top:20px}}
+body{background:#0a171d}main{max-width:1020px}.lab{display:grid;grid-template-columns:1fr 1fr;align-items:center;background:radial-gradient(ellipse at 22% 34%,#193b41,#102329 60%);border:1px solid #355357;border-radius:20px;margin:20px 0 30px;padding:20px;gap:20px}.graphic{min-width:0}svg{width:100%;max-height:350px}h2{font:normal 29px Georgia;margin:10px 0}#launch{background:#a1ead6;color:#102329;border-radius:30px}#metrics,#counter{font:13px monospace;color:#ffce94}#metrics{margin-bottom:18px}#round{accent-color:#9aeccc;padding:0}#notice,#receipt,#explain,#route{overflow-wrap:anywhere}.controls{min-width:0}select{max-width:100%}@media(max-width:670px){.lab{display:block;padding:14px}svg{height:230px;margin-bottom:10px}h1{margin-top:10px}p{font-size:15px}} </style><main>
+<header>SYNTHIA / SEED 02</header><h1>Contact lab</h1>
+<div class="lab">
+<div class="graphic"><svg id=map viewBox="0 0 340 306" role=img aria-label="Peer ring showing surviving rules per unit"></svg></div>
+<div class="controls">
+<header id=phase>CONTACT EXPERIMENT</header>
+<h2 id=headline>Can seven units agree?</h2>
+<p id=explain>Each gets one example. Only candidate masks and coverage travel between neighbors.</p>
+<div id=playback hidden>
+<label for=round id=counter>Round</label><input type=range id=round min=0 max=5 step=1 value=0>
+<div id=metrics></div>
+</div>
+<label>Communication<select id=mode><option value=ring>Neighbor exchange</option><option value=isolated>Disconnected control</option><option value=original>Original Seed search</option></select></label>
+<button id=launch>Run experiment</button>
+<small id=receipt role=status></small>
+</div></div>
+<details><summary>How this experiment works</summary><p>Up to seven simulated units share a library of six-bit transformations up to five steps deep. Each checks a different slice of the examples. Adjacent units intersect their surviving choices for five rounds. Move the slider to inspect the recorded counts. Full coverage means every unit heard from every shard. A unique shortest match can run. Try disconnecting, then reconnect to reuse the first tool below. The rightmost bit is line 1.</p></details>
+<article><section>
+<label>Examples · input → output<textarea id=pairs spellcheck=false></textarea></label>
+<label>Test input<input id=value value=001101></label>
+<details><summary>Address &amp; operators</summary>
+<label>Source schema<select id=schema><option>nsnf1</option><option>rules1</option><option>opening1</option></select></label>
+<small id=fields></small>
+<label>Address · ? keeps a value unknown<input id=raw></label>
+<p>Only Line enables a flip here. This is an experimental constraint. No gate sequence is assumed.</p>
+<label>Optional XNOR operand<input id=peer></label></details>
+<label><input type=checkbox id=reuse> Include the last resolved tool in this search</label>
+<button id=go>Find &amp; run a rule</button>
+<button id=next>Try a second task with this tool</button>
+</section><section aria-live=polite>
+<small id=state>RESULT</small><div id=out></div><div id=route></div><p id=stats></p>
+<details><summary>Inspect program &amp; evidence</summary><pre id=trace></pre></details>
+</section></article>
+<section><label>Local history<select id=history></select></label>
+<button id=restore>Replay selected run</button><button id=module disabled>Export executable tool (.mjs)</button><button id=save>Export current run</button>
+<label>Check and replay an exported run<input type=file id=file accept=".json"></label>
+<p id=notice></p><small>Works offline. Runs include the complete address. Keep exported records private. Browser storage can be cleared.</small>
+</section></main>
+<script type=module>
+// BUNDLE
+const el=id=>document.getElementById(id),say=(id,s)=>el(id).textContent=s
+const example=EXAMPLE
+let last,current
+const read=s=>{if(!/^[01]{6}$/.test(s))throw Error('Expected six bits, received '+s);return parseInt(s,2)}
+function ringView(log,r){
+ const row=log.rounds[r],n=row.length
+ const pos=row.map((a,i)=>[170+119*Math.sin(i*2*Math.PI/n),153-119*Math.cos(i*2*Math.PI/n)])
+ let svg='<circle cx="170" cy="153" r="118" fill="none" stroke="#335456" stroke-dasharray="2 6"/>'
+ for(const a of row)for(const j of a.peers)if(j>a.id){
+ const [x,y]=pos[a.id],[u,v]=pos[j]
+ svg+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+(r?'#79e3c5':'#38605f')+'" stroke-width="2"/>'
+ }
+ function label(x,y,s,size,color){
+ svg+='<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="middle" font-family="monospace">'+s+'</text>'
+ }
+ const complete=row.every(a=>a.coverage===(1<<n)-1)
+ label(170,142,complete?'ALL SEEN':'ROUND '+r,20,'#bdf5de')
+ label(170,165,'RULES LEFT',11,'#91b4b7')
+ label(170,182,'PER UNIT',11,'#91b4b7')
+ row.forEach((a,i)=>{
+ const [x,y]=pos[i],color=a.remaining===1?'#9aeccc':'#ffca8a'
+ svg+='<circle cx="'+x+'" cy="'+y+'" r="25" stroke="'+color+'" fill="#142a31"/>'
+ label(x,y-6,'U'+(i+1),10,'#b2cacf')
+ label(x,y+12,a.remaining,17,color)
+ })
+ el('map').innerHTML=svg
+ say('counter','Round '+r+' of 5 · '+(log.messages*r/5)+' messages')
+ say('metrics',log.candidates+' initial maps · '+(log.payloadBytes*r/5).toLocaleString()+' payload bytes')
+}
+function present(e){
+ const {log,status}=e.decision
+ el('playback').hidden=!log
+ el('map').style.display=log?'block':'none'
+ say('phase',log?'FINAL DECISION · '+status.toUpperCase():'ORIGINAL SEED')
+ say('headline',e.result?binary(e.value)+' → '+binary(e.result.output):status==='incomplete'?'Evidence stayed local':status==='ambiguous'?'More evidence needed':'No matching rule')
+ say('explain',e.result?(e.result.trace.map(s=>s.name+(s.arg!=null?' '+s.arg:'')).join(' → ')||'Identity')+(log?' · Full coverage at round '+log.consensusAt+'.':''):el('route').textContent)
+ if(log){
+ el('round').value=log.consensusAt<0?5:log.consensusAt
+ el('round').oninput=()=>ringView(log,+el('round').value)
+ el('round').oninput()
+ }
+}
+el('launch').onclick=()=>el('go').click()
+function loadForm(r,v){
+ el('mode').value=r.mode||'original' 
+ el('schema').value=r.schema;el('raw').value=r.raw;el('peer').value=r.peer==null?'':binary(r.peer)
+ el('pairs').value=r.pairs.map(row=>row.map(binary).join(' → ')).join('\n')
+ el('value').value=binary(v);el('reuse').checked=false;say('fields',schemas[r.schema])
+}
+function render(e){
+ current=e;el("module").disabled=!e.result
+ const d=e.decision,t=e.result
+ say('state',d.status.toUpperCase()+' / '+d.consistentShortest+' SHORTEST MAP'+(d.consistentShortest===1?'':'S'))
+ say('out',t?binary(t.output):d.status==='ambiguous'?'Try '+binary(d.probe):d.status==='incomplete'?'Incomplete':'No match')
+ const box=el('route');box.replaceChildren()
+ if(t){
+ last=e.request
+ for(const step of [{name:'input',to:binary(e.value)},...t.trace]){
+ const row=document.createElement('div'),b=document.createElement('b')
+ b.textContent=step.to;row.append(step.name+(step.arg!=null?' '+step.arg:''),b);box.append(row)
+ }
+ }else box.textContent=d.status==='incomplete'?'No unit has all the evidence. Enable neighbor exchange.':d.alternatives?'Add the expected output for this input. Candidates give '+d.alternatives.map(binary).join(', '):'No rule fits within five steps. Check examples and the enabled operators.'
+ say('stats',d.unique+' distinct maps checked · '+d.operations+' table entries evaluated')
+ say('trace',JSON.stringify(e,null,2));present(e)
+}
+const prefix='synthia.seed1.'
+function historyList(){
+ el('history').replaceChildren()
+ Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse().forEach(k=>el('history').add(new Option(new Date(+k.split('.')[2]).toLocaleString(),k)))
+}
+function guard(fn){return async()=>{say('notice','');try{await fn();say('receipt',el('notice').textContent||el('state').textContent)}catch(err){current=null;el("module").disabled=true;el('map').replaceChildren();el('playback').hidden=true;say('phase','INPUT ERROR');say('headline','Check input');say('explain',err.message);say('receipt','');say('state','CHECK INPUT');say('out','');say('route',err.message);say('stats','');say('trace','')}}}
+el('go').onclick=guard(()=>{
+ const r={schema:el('schema').value,raw:el('raw').value,pairs:el('pairs').value.trim().split(/\r?\n/).map((row,i)=>{
+ try{return row.trim().split(/[\s→,>]+/).map(read)}catch(e){throw Error('Row '+(i+1)+' · '+e.message)}}),peer:el('peer').value?read(el('peer').value):null}
+ if(el('mode').value!=='original')r.mode=el('mode').value
+ if(el('reuse').checked){if(!last)throw Error('Run or restore a tool first');r.prior=last}
+ render(record(r,read(el('value').value)))
+ try{localStorage.setItem(prefix+Date.now()+'.'+crypto.randomUUID(),JSON.stringify(current));historyList();say('notice','Run saved locally.')}
+ catch{say('notice','Local save unavailable. Export this run to keep it.')}
+})
+el('schema').onchange=()=>say('fields',schemas[el('schema').value])
+el('next').onclick=guard(()=>{
+ if(!last)throw Error('Find a rule first')
+ loadForm({...last,prior:last,pairs:last.pairs.map(([x,y])=>[x,63^y])},13)
+ el('reuse').checked=true;say('state','NEW TASK · PREVIOUS RESULT BELOW')
+ say('notice','The target outputs have been complemented. Run again to search with the earlier tool available.')
+})
+function restore(e){replay(e);loadForm(e.request,e.value);render(e);say('notice','Replay matched the stored decision and result.')}
+el('module').onclick=guard(()=>{
+ const source=portable(current),a=document.createElement('a')
+ a.download='Synthia-Tool.mjs'
+ a.href=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ say('notice','Tool exported. Export the run as well to keep its lineage.')
+})
+el('restore').onclick=guard(()=>restore(JSON.parse(localStorage.getItem(el('history').value)||'null')??(()=>{throw Error('No saved run selected')})()))
+el('file').onchange=guard(async()=>{const f=el('file').files[0];if(f.size>100000)throw Error('Record too large');restore(JSON.parse(await f.text()))})
+el('save').onclick=guard(()=>{if(!current)throw Error('Run a task first');const a=document.createElement('a');a.download='Synthia-run.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+loadForm({...example,mode:"ring"},13);ringView(compile({...example,mode:"ring"}).log,0);try{historyList()}catch{say('notice','Storage unavailable. Export runs manually.')}
+</script></html>

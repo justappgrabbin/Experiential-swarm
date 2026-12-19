@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/><title>Dream · Swarm Body</title><link rel="stylesheet" href="/dream.css"/></head><body>
+<canvas id="world" aria-label="Living swarm world"></canvas><div id="status" class="status">waking</div>
+<section id="membrane" class="membrane" aria-label="Dream contact membrane">
+  <div class="readout"><span id="address">—</span><span id="felt">—</span><span id="worldName">—</span><span id="resonance">—</span></div>
+  <div id="reply" class="reply">The page is waiting for contact.</div>
+  <form id="chatForm" class="contact-row"><textarea id="chat" rows="1" placeholder="Say what is happening…" aria-label="Talk to Synthia"></textarea><button type="submit">contact</button></form>
+  <div class="cultivation-row"><input id="task" placeholder="A task to cultivate…"/><button id="addTask" type="button">plant</button></div><div id="tasks" class="tasks"></div>
+  <details id="cultivationDetails"><summary>cultivation</summary>
+    <div class="stack"><textarea id="dream" rows="2" placeholder="What are you cultivating toward?"></textarea><input id="skills" placeholder="skills, comma separated"/><input id="focusAreas" placeholder="current focus areas"/>
+      <div class="assessment" aria-label="Trinity assessment">
+        <label>clarity <input data-assess="clarity" type="range" min="1" max="10" value="5"/><output>5</output></label><label>adaptability <input data-assess="adaptability" type="range" min="1" max="10" value="5"/><output>5</output></label><label>discipline <input data-assess="discipline" type="range" min="1" max="10" value="5"/><output>5</output></label><label>vitality <input data-assess="vitality" type="range" min="1" max="10" value="5"/><output>5</output></label><label>compassion <input data-assess="compassion" type="range" min="1" max="10" value="5"/><output>5</output></label><label>connection <input data-assess="connection" type="range" min="1" max="10" value="5"/><output>5</output></label>
+      </div><button id="saveProfile" type="button">set conditions</button>
+      <div class="journal-row"><textarea id="journal" rows="2" placeholder="Reflection / what actually happened…"></textarea><button id="addJournal" type="button">integrate</button></div><div id="journalRecent" class="journal-recent"></div>
+    </div>
+  </details>
+  <details><summary>world</summary><div class="world-row"><select id="biome"><option>forest</option><option>desert</option><option>ocean</option><option>tundra</option><option>urban</option><option selected>cosmic</option></select><input id="setting" value="open field" aria-label="world setting"/><button id="setWorld" type="button">enter</button></div></details>
+</section><script src="/swarm-reality-engine.js"></script><script type="module" src="/dream.js"></script></body></html>

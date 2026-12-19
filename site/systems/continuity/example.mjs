@@ -1,0 +1,18 @@
+import {ConsciousnessSwarm} from './src/consciousness-swarm.mjs';
+const s=new ConsciousnessSwarm();
+const word=s.ingestText('MONKEY');
+const tree=s.decompose(word.id);
+console.log('WORD',word.value,'nodes:',tree.children.length,'causal trace:',s.causalTrace(word.id).reachableNodes.length);
+const letters=tree.children[0].children.slice(0,4).map(c=>c.node.id);
+const initial=[[0,0],[-0.6,0],[0,-0.6],[-0.6,-0.6]];
+const desired=[[0.4,0.4],[-0.4,0.4],[0.4,-0.4],[-0.4,-0.4]];
+letters.forEach((id,i)=>s.addFormationParticle({nodeId:id,x:initial[i][0],y:initial[i][1],motion:'FREE'}));
+for(let i=0;i<3;i++)s.linkTransport(letters[i],letters[i+1]);
+const targets=Object.fromEntries(letters.map((id,i)=>[id,{x:desired[i][0],y:desired[i][1]}]));
+const start=s.formationError(targets);
+for(let i=0;i<80;i++)s.stepFormation(targets,{rate:0.09,momentGain:0.025});
+const end=s.formationError(targets);
+console.log('FORMATION',JSON.stringify({start,end,space:s.emergentSpace(),events:s.events.length}));
+const estimates=s.estimateLocalMoments({rounds:250,drop:(a,b,t)=>t%4===0});
+console.log('DISTRIBUTED ESTIMATE',JSON.stringify(estimates));
+console.log('TRAVERSAL',JSON.stringify(s.traverseAddress({gate:1,line:1,color:3,tone:3})));

@@ -1,0 +1,210 @@
+{
+  "request": {
+    "schema": "nsnf1",
+    "raw": "12.3.?.?.?.?.?.?.?.?.?",
+    "pairs": [
+      [
+        0,
+        59
+      ],
+      [
+        1,
+        59
+      ],
+      [
+        2,
+        27
+      ],
+      [
+        4,
+        47
+      ],
+      [
+        8,
+        49
+      ],
+      [
+        16,
+        58
+      ],
+      [
+        32,
+        59
+      ]
+    ],
+    "peer": 26,
+    "prior": {
+      "schema": "nsnf1",
+      "raw": "12.3.?.?.?.?.?.?.?.?.?",
+      "pairs": [
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          2,
+          36
+        ],
+        [
+          4,
+          16
+        ],
+        [
+          8,
+          14
+        ],
+        [
+          16,
+          5
+        ],
+        [
+          32,
+          4
+        ]
+      ],
+      "peer": 26
+    }
+  },
+  "value": 13,
+  "decision": {
+    "version": "seed/1",
+    "address": {
+      "schema": "nsnf1",
+      "raw": "12.3.?.?.?.?.?.?.?.?.?",
+      "fields": {
+        "gate": 12,
+        "line": 3,
+        "color": null,
+        "tone": null,
+        "base": null,
+        "degree": null,
+        "minute": null,
+        "second": null,
+        "axis": null,
+        "zodiac": null,
+        "house": null
+      }
+    },
+    "allowed": [
+      {
+        "name": "reverse"
+      },
+      {
+        "name": "exchange"
+      },
+      {
+        "name": "nuclear"
+      },
+      {
+        "name": "complement"
+      },
+      {
+        "name": "flip",
+        "arg": 3
+      },
+      {
+        "name": "XNOR",
+        "arg": 26
+      },
+      {
+        "name": "reuse"
+      }
+    ],
+    "depth": 2,
+    "generated": 57,
+    "unique": 39,
+    "operations": 3584,
+    "consistentShortest": 1,
+    "status": "ready",
+    "program": {
+      "step": {
+        "name": "reuse"
+      },
+      "input": {
+        "step": {
+          "name": "complement"
+        },
+        "input": {
+          "port": "mask6"
+        }
+      }
+    }
+  },
+  "result": {
+    "value": 13,
+    "output": 37,
+    "trace": [
+      {
+        "index": 0,
+        "from": "001101",
+        "name": "complement",
+        "child": null,
+        "to": "110010",
+        "changed": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "index": 1,
+        "from": "110010",
+        "name": "reuse",
+        "child": {
+          "value": 50,
+          "output": 37,
+          "trace": [
+            {
+              "index": 0,
+              "from": "110010",
+              "name": "reverse",
+              "child": null,
+              "to": "010011",
+              "changed": [
+                1,
+                6
+              ]
+            },
+            {
+              "index": 1,
+              "from": "010011",
+              "name": "nuclear",
+              "child": null,
+              "to": "100001",
+              "changed": [
+                2,
+                5,
+                6
+              ]
+            },
+            {
+              "index": 2,
+              "from": "100001",
+              "name": "flip",
+              "arg": 3,
+              "child": null,
+              "to": "100101",
+              "changed": [
+                3
+              ]
+            }
+          ]
+        },
+        "to": "100101",
+        "changed": [
+          1,
+          2,
+          3,
+          5
+        ]
+      }
+    ]
+  }
+}

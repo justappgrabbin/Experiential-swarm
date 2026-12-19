@@ -1,0 +1,18 @@
+import http from 'node:http';import fs from 'node:fs/promises';import path from 'node:path';import {fileURLToPath} from 'node:url';import {createDreamRuntime} from './src/runtime.mjs';
+const root=path.dirname(fileURLToPath(import.meta.url)),publicDir=path.join(root,'public'),port=Number(process.env.PORT||8787),host=process.env.HOST||'127.0.0.1',runtime=await createDreamRuntime();
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml'};const json=(res,status,body)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});res.end(JSON.stringify(body));};async function body(req){let raw='';for await(const c of req){raw+=c;if(raw.length>2_000_000)throw new Error('Request too large')}return raw?JSON.parse(raw):{}}function userId(req,p={}){return String(p.userId||new URL(req.url,`http://${req.headers.host||'local'}`).searchParams.get('user')||'local')}
+const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,`http://${req.headers.host||'local'}`);
+if(url.pathname==='/api/health')return json(res,200,{ok:true,system:'dream-swarm-system',version:'0.2.0',swarm:runtime.swarm.snapshot(),provider:'morph-chat'});
+if(url.pathname==='/api/state'&&req.method==='GET')return json(res,200,await runtime.state(userId(req)));
+if(url.pathname==='/api/chat'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.chat(userId(req,p),p.text,p.contact||{}));}
+if(url.pathname==='/api/contact'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.contact(userId(req,p),p));}
+if(url.pathname==='/api/profile'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.updateProfile(userId(req,p),p.profile||p));}
+if(url.pathname==='/api/journal'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.journal(userId(req,p),p.content,p.tag||'reflection'));}
+if(url.pathname==='/api/resonance/matches'&&req.method==='GET')return json(res,200,await runtime.matches(userId(req),Number(url.searchParams.get('limit')||10)));
+if(url.pathname==='/api/goals'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.addGoal(userId(req,p),p.text));}
+if(url.pathname==='/api/tasks'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.addTask(userId(req,p),p.text,p.goalId||null));}
+if(/^\/api\/tasks\/[^/]+\/complete$/.test(url.pathname)&&req.method==='POST'){const p=await body(req),id=decodeURIComponent(url.pathname.split('/')[3]);return json(res,200,await runtime.completeTask(userId(req,p),id,p.sentence||''));}
+if(url.pathname==='/api/world'&&req.method==='POST'){const p=await body(req);return json(res,200,await runtime.setWorld(userId(req,p),p.world||p));}
+let rel=url.pathname==='/'?'index.html':url.pathname.replace(/^\//,''),file=path.normalize(path.join(publicDir,rel));if(!file.startsWith(publicDir))return json(res,403,{error:'forbidden'});const bytes=await fs.readFile(file);res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(bytes);
+}catch(error){if(error?.code==='ENOENT')return json(res,404,{error:'not found'});console.error(error);return json(res,500,{error:error?.message||String(error)})}});
+server.listen(port,host,()=>console.log(`Dream Swarm System v0.2.0: http://${host}:${port}`));process.on('SIGINT',async()=>{await runtime.swarm.sleep('sigint');server.close(()=>process.exit(0))});process.on('SIGTERM',async()=>{await runtime.swarm.sleep('sigterm');server.close(()=>process.exit(0))});

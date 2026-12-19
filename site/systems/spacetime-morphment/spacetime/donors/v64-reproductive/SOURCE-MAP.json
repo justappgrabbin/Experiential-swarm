@@ -1,0 +1,34 @@
+{
+  "archive": "synthia_lean_v64 (5).zip",
+  "sha256": "94aef784d312b5b5a91403287a5edcbbb490ad6e94e2a6addec6e9030fee8926",
+  "exactFiles": {
+    "reproduce.js": "ab421bc41868ab4f4dccd51b6d04b16ca82367a50d96580ef7693435a22fd23e",
+    "formation_motion.js": "f38300ae5e44f8aba268391114325197d9a4830a00452e43acc841da101609a3",
+    "emergent_net.js": "6a8fd29def508d9409e3c28f7df4aecddc6040467b3f1bf701c4e4b37fde104e",
+    "gossip.js": "de5a998fb5e75dcdb4f8f8a649be4d9474b3008c2b5c173ce97db33e1dbc89e5",
+    "toolbox.js": "3a82c766c49dd6544b2d7bf0ebbf5de3ce87cab40b7f7dbfcb07ded62092edd0",
+    "unitbuild.js": "e0d9af8d94ee170b118704d7d94a8a6d2dbebad434b361e0bfef8c9392a6ea3e",
+    "dimensions.js": "adc5d37ae6593fcbf8ab0a9f4fb5c40c8d7351d4d7e2a19cc9d3328c2874afd2",
+    "kingwen.js": "cefbc3aa01b2aca219292a5cae975113d1d486e1203be2f6998528c6a280a0e4",
+    "hexagram.js": "5bb0d41cc60d4a7c47dd4aea8cb6878caa5015083bf222b503a73a3fe5ec4118",
+    "expression.js": "7508ae3259b0735aa113ebf7b2a4171bd1177e7a1dff2f9c17fb75a8b5e9b25c",
+    "form_particles.json": "1c6490aee5ffbcb804b4e32d5f1d6f186b51d4882d8fe315784da180e0bb3bb6",
+    "bhantugh_rules.json": "7d7bdd8f40920ae90a14f1e7f050b111f1c0f49746f0ecc8dbdba4a810ceeb32",
+    "klein_local.js": "bb0e200ec49d40ea34e6cf93df7af1ef0ff8929d7588bd49f06765417ab722fc",
+    "HANDOFF.md": "ab30c11a33ecc009e0c42e062d895f160750445872dd556e2061eca4f81ae0f1",
+    "README.md": "3ccd21ac830ddaaf91dd4ccb280bbfeaf6dd3ffef3b057b0168df5a22ba7b8ab",
+    "faces_functions.json": "2576b904194d6bd142dff76e827a69c1d7f5c6466efb91d0beb906771542a573"
+  },
+  "adaptations": {
+    "unitbuild-adapter.js": "only linesOf import redirected",
+    "address-lines.js": "exact linesOf implementation extracted from klein_local.js",
+    "*.mjs JSON wrappers": "same data values, static ESM for browser"
+  },
+  "additionalArchive": {
+    "name": "synthia_v64_unified(1).zip",
+    "sha256": "fcad7171c8692c2d1d4659dc322444f206adcfae94f541b6a88097e3c54ebea2",
+    "exactFiles": {
+      "spatial_primitives.js": "06ac394de3488e8905090a32130e4028081ab10267c26e4beb9678c374a22e69"
+    }
+  }
+}

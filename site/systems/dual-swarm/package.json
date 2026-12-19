@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "dependencies": {
+    "acorn": "^8.15.0",
+    "acorn-walk": "^8.3.4"
+  },
+  "scripts": {
+    "test": "node test_dimensions.mjs && node test_dynamic.mjs && node test_formation.mjs && node test_novelty.mjs"
+  }
+}

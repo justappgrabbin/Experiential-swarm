@@ -1,0 +1,14 @@
+{
+  "name": "@synthia/consciousness-swarm-layer",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "description": "Non-destructive, deterministic causal graph and executable swarm formation layer for existing Synthia runtime",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "node example.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

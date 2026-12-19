@@ -1,0 +1,17 @@
+diff --git a/app/src/main/java/com/example/ui/screens/MyLifeAndTwinSection.kt b/app/src/main/java/com/example/ui/screens/MyLifeAndTwinSection.kt
+index df70d20..943f530 100644
+--- a/app/src/main/java/com/example/ui/screens/MyLifeAndTwinSection.kt
++++ b/app/src/main/java/com/example/ui/screens/MyLifeAndTwinSection.kt
+@@ -306,6 +306,12 @@ fun DigitalTwinArchitectureSection(
+                 }
+             }
+ 
++            if (state.isSignedInUser && twin.enabled && twin.ownerUid == state.currentUserId) {
++                state.swarmProposalHistory.firstOrNull()?.let { latest ->
++                    LocalSwarmEntry(state.currentUserId, latest)
++                }
++            }
++
+             if (state.swarmProposalHistory.isNotEmpty()) {
+                 Column(
+                     modifier = Modifier

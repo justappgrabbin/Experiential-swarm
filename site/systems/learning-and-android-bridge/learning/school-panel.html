@@ -1,0 +1,24 @@
+<section class="panel" id="academy" style="grid-column:1/-1;overflow-wrap:anywhere">
+<style>
+#academy .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;margin:14px 0}#academy article{background:#10191e;border-radius:14px;padding:15px;border:1px solid #38464a}#academy h3{color:#b5efd2;margin:4px 0 10px}#academy small{color:#bfcbcb}#academy select,#academy input{min-width:0;max-width:100%;padding:9px;border-radius:7px;background:#122329;color:#ebf9f5}#academy summary{padding:9px 0;cursor:pointer}#academy pre{white-space:pre-wrap;overflow:auto;max-height:300px}#academy button{margin:5px 0}
+</style>
+<small>SYNTHIA　 /　 06 READERS</small><h2>Swarm workshop</h2>
+<p id="swStatus" role="status">Reading the Line Companion and building the first tools…</p>
+<div id="swBody" hidden>
+<div class="row"><label>Teach me about Gate <select id="swGate"></select></label><button id="swNext">Next lesson</button><button id="swMiss">Review a miss</button></div>
+<div id="swLesson" class="tiles"></div>
+<details open><summary>Ask the readers</summary>
+<input id="swQuery" value="Triumph" aria-label="Term or passage"><button id="swAsk">Find evidence</button>
+<div id="swResponse"></div></details>
+<details open><summary>Tools built from examples</summary>
+<p>Give Intake four or more distinct examples on separate lines, such as <code>join(2,3)=8</code>. The swarm searches combinations of addition, subtraction and multiplication with up to two operations. It reserves the last example for checking.</p>
+<select id="swTool" aria-label="Learned function"></select> <input type="number" id="swX" value="9" style="width:72px" aria-label="x"> <input type="number" id="swY" value="4" style="width:72px" aria-label="y"> <button id="swRun">Run tool</button>
+<p id="swResult"></p><div id="swBuild"></div></details>
+<details><summary>Experience and tests</summary>
+<p>Each reader has a local Klein toolkit. Five read one Line position each. The fourth asks for a Gate prediction before checking its answer. The neural ranker learns from cross-Line vocabulary and Gate descriptors. This checks retrieval within these books. A simulation win measures sensitivity to weight changes.</p>
+<p>Intake automatically studies text and extracted PDFs. It keeps up to 256 short relations per source. Explicit “Gate 6 – …” labels (use a colon or em dash) provide training examples, except explicit Line 4 labels. New weights are kept when they reduce loss on those examples. This does not guarantee better results on other material.</p>
+<pre id="swActivity"></pre><button id="swExport">Save experience JSON</button>
+</details>
+<button id="swJump">Go to Intake</button> <small>Use the original checkpoint controls for full backup and restore.</small>
+</div>
+</section>

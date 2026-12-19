@@ -1,0 +1,439 @@
+{
+  "version": "encounter/2",
+  "config": {
+    "line": 3,
+    "share": true
+  },
+  "events": [
+    {
+      "tick": 1,
+      "contacts": [],
+      "offers": [],
+      "learning": {
+        "status": "composed",
+        "unit": 0,
+        "pairs": [
+          [
+            0,
+            4
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            36
+          ],
+          [
+            4,
+            16
+          ],
+          [
+            8,
+            14
+          ],
+          [
+            16,
+            5
+          ],
+          [
+            32,
+            4
+          ]
+        ],
+        "raw": "12.3.2.2.1.?.?.?.?.?.?",
+        "checked": 64,
+        "unique": 95,
+        "packet": {
+          "version": "encounter/2",
+          "id": "0@[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]",
+          "parent": null,
+          "body": [
+            {
+              "name": "reverse"
+            },
+            {
+              "name": "nuclear"
+            },
+            {
+              "name": "flip",
+              "arg": 3
+            }
+          ]
+        }
+      },
+      "state": [
+        {
+          "id": 0,
+          "x": 0.1,
+          "gate": 12,
+          "line": 3,
+          "held": 1
+        },
+        {
+          "id": 1,
+          "x": 0.5,
+          "gate": 23,
+          "line": 3,
+          "held": 0
+        },
+        {
+          "id": 2,
+          "x": 0.9,
+          "gate": 42,
+          "line": 3,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "tick": 2,
+      "contacts": [
+        {
+          "a": 0,
+          "b": 1,
+          "distance": 0.19,
+          "product": {
+            "op": "nand",
+            "from": [
+              12,
+              23
+            ],
+            "bits": "011111",
+            "gate": 43
+          },
+          "matched": [
+            "dimension",
+            "line",
+            "color",
+            "tone",
+            "base"
+          ],
+          "visible": true
+        }
+      ],
+      "offers": [
+        {
+          "from": 0,
+          "to": 1,
+          "packet": {
+            "version": "encounter/2",
+            "id": "0@[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]",
+            "parent": null,
+            "body": [
+              {
+                "name": "reverse"
+              },
+              {
+                "name": "nuclear"
+              },
+              {
+                "name": "flip",
+                "arg": 3
+              }
+            ]
+          },
+          "status": "accepted",
+          "checked": 64
+        }
+      ],
+      "state": [
+        {
+          "id": 0,
+          "x": 0.10015,
+          "gate": 12,
+          "line": 3,
+          "held": 1
+        },
+        {
+          "id": 1,
+          "x": 0.28978,
+          "gate": 23,
+          "line": 3,
+          "held": 1
+        },
+        {
+          "id": 2,
+          "x": 0.9,
+          "gate": 42,
+          "line": 3,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "tick": 3,
+      "contacts": [],
+      "offers": [],
+      "solo": {
+        "unit": 1,
+        "id": "0@[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]",
+        "input": 13,
+        "output": 26,
+        "trace": [
+          {
+            "depth": 0,
+            "step": "reverse",
+            "from": "001101",
+            "to": "101100"
+          },
+          {
+            "depth": 0,
+            "step": "nuclear",
+            "from": "101100",
+            "to": "011110"
+          },
+          {
+            "depth": 0,
+            "step": "flip",
+            "arg": 3,
+            "from": "011110",
+            "to": "011010"
+          }
+        ]
+      },
+      "learning": {
+        "status": "composed",
+        "unit": 1,
+        "pairs": [
+          [
+            0,
+            59
+          ],
+          [
+            1,
+            59
+          ],
+          [
+            2,
+            27
+          ],
+          [
+            4,
+            47
+          ],
+          [
+            8,
+            49
+          ],
+          [
+            16,
+            58
+          ],
+          [
+            32,
+            59
+          ]
+        ],
+        "raw": "23.3.2.2.1.?.?.?.?.?.?",
+        "checked": 64,
+        "unique": 39,
+        "packet": {
+          "version": "encounter/2",
+          "id": "1@[{\"name\":\"complement\"},{\"name\":\"reuse\",\"body\":[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]}]",
+          "parent": "0@[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]",
+          "body": [
+            {
+              "name": "complement"
+            },
+            {
+              "name": "reuse",
+              "body": [
+                {
+                  "name": "reverse"
+                },
+                {
+                  "name": "nuclear"
+                },
+                {
+                  "name": "flip",
+                  "arg": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "state": [
+        {
+          "id": 0,
+          "x": 0.1,
+          "gate": 12,
+          "line": 3,
+          "held": 1
+        },
+        {
+          "id": 1,
+          "x": 0.5,
+          "gate": 23,
+          "line": 3,
+          "held": 2
+        },
+        {
+          "id": 2,
+          "x": 0.9,
+          "gate": 42,
+          "line": 3,
+          "held": 0
+        }
+      ]
+    },
+    {
+      "tick": 4,
+      "contacts": [
+        {
+          "a": 1,
+          "b": 2,
+          "distance": 0.19,
+          "product": {
+            "op": "nand",
+            "from": [
+              23,
+              42
+            ],
+            "bits": "011111",
+            "gate": 43
+          },
+          "matched": [
+            "dimension",
+            "line",
+            "color",
+            "tone",
+            "base"
+          ],
+          "visible": true
+        }
+      ],
+      "offers": [
+        {
+          "from": 1,
+          "to": 2,
+          "status": "rejected",
+          "reason": "Failed input 000000"
+        },
+        {
+          "from": 1,
+          "to": 2,
+          "packet": {
+            "version": "encounter/2",
+            "id": "1@[{\"name\":\"complement\"},{\"name\":\"reuse\",\"body\":[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]}]",
+            "parent": "0@[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]",
+            "body": [
+              {
+                "name": "complement"
+              },
+              {
+                "name": "reuse",
+                "body": [
+                  {
+                    "name": "reverse"
+                  },
+                  {
+                    "name": "nuclear"
+                  },
+                  {
+                    "name": "flip",
+                    "arg": 3
+                  }
+                ]
+              }
+            ]
+          },
+          "status": "accepted",
+          "checked": 64
+        }
+      ],
+      "state": [
+        {
+          "id": 0,
+          "x": 0.1,
+          "gate": 12,
+          "line": 3,
+          "held": 1
+        },
+        {
+          "id": 1,
+          "x": 0.71017,
+          "gate": 23,
+          "line": 3,
+          "held": 2
+        },
+        {
+          "id": 2,
+          "x": 0.89976,
+          "gate": 42,
+          "line": 3,
+          "held": 1
+        }
+      ]
+    },
+    {
+      "tick": 5,
+      "contacts": [],
+      "offers": [],
+      "solo": {
+        "unit": 2,
+        "id": "1@[{\"name\":\"complement\"},{\"name\":\"reuse\",\"body\":[{\"name\":\"reverse\"},{\"name\":\"nuclear\"},{\"name\":\"flip\",\"arg\":3}]}]",
+        "input": 13,
+        "output": 37,
+        "trace": [
+          {
+            "depth": 0,
+            "step": "complement",
+            "from": "001101",
+            "to": "110010"
+          },
+          {
+            "depth": 1,
+            "step": "reverse",
+            "from": "110010",
+            "to": "010011"
+          },
+          {
+            "depth": 1,
+            "step": "nuclear",
+            "from": "010011",
+            "to": "100001"
+          },
+          {
+            "depth": 1,
+            "step": "flip",
+            "arg": 3,
+            "from": "100001",
+            "to": "100101"
+          },
+          {
+            "depth": 0,
+            "step": "reuse",
+            "from": "110010",
+            "to": "100101"
+          }
+        ]
+      },
+      "state": [
+        {
+          "id": 0,
+          "x": 0.1,
+          "gate": 12,
+          "line": 3,
+          "held": 1
+        },
+        {
+          "id": 1,
+          "x": 0.5,
+          "gate": 23,
+          "line": 3,
+          "held": 2
+        },
+        {
+          "id": 2,
+          "x": 0.9001,
+          "gate": 42,
+          "line": 3,
+          "held": 1
+        }
+      ]
+    }
+  ]
+}

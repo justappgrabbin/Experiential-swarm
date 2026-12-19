@@ -1,0 +1,588 @@
+{
+  "request": {
+    "schema": "nsnf1",
+    "raw": "12.3.?.?.?.?.?.?.?.?.?",
+    "pairs": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        36
+      ],
+      [
+        4,
+        16
+      ],
+      [
+        8,
+        14
+      ],
+      [
+        16,
+        5
+      ],
+      [
+        32,
+        4
+      ]
+    ],
+    "peer": 26,
+    "mode": "ring"
+  },
+  "value": 13,
+  "decision": {
+    "version": "seed/2",
+    "log": {
+      "policy": "mask-intersection/1",
+      "connected": true,
+      "rounds": [
+        [
+          {
+            "id": 0,
+            "peers": [
+              6,
+              1
+            ],
+            "coverage": 1,
+            "remaining": 21,
+            "observations": 1
+          },
+          {
+            "id": 1,
+            "peers": [
+              0,
+              2
+            ],
+            "coverage": 2,
+            "remaining": 17,
+            "observations": 1
+          },
+          {
+            "id": 2,
+            "peers": [
+              1,
+              3
+            ],
+            "coverage": 4,
+            "remaining": 9,
+            "observations": 1
+          },
+          {
+            "id": 3,
+            "peers": [
+              2,
+              4
+            ],
+            "coverage": 8,
+            "remaining": 6,
+            "observations": 1
+          },
+          {
+            "id": 4,
+            "peers": [
+              3,
+              5
+            ],
+            "coverage": 16,
+            "remaining": 7,
+            "observations": 1
+          },
+          {
+            "id": 5,
+            "peers": [
+              4,
+              6
+            ],
+            "coverage": 32,
+            "remaining": 8,
+            "observations": 1
+          },
+          {
+            "id": 6,
+            "peers": [
+              5,
+              0
+            ],
+            "coverage": 64,
+            "remaining": 19,
+            "observations": 1
+          }
+        ],
+        [
+          {
+            "id": 0,
+            "peers": [
+              6,
+              1
+            ],
+            "coverage": 67,
+            "remaining": 10,
+            "observations": 1
+          },
+          {
+            "id": 1,
+            "peers": [
+              0,
+              2
+            ],
+            "coverage": 7,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 2,
+            "peers": [
+              1,
+              3
+            ],
+            "coverage": 14,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 3,
+            "peers": [
+              2,
+              4
+            ],
+            "coverage": 28,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 4,
+            "peers": [
+              3,
+              5
+            ],
+            "coverage": 56,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 5,
+            "peers": [
+              4,
+              6
+            ],
+            "coverage": 112,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 6,
+            "peers": [
+              5,
+              0
+            ],
+            "coverage": 97,
+            "remaining": 1,
+            "observations": 1
+          }
+        ],
+        [
+          {
+            "id": 0,
+            "peers": [
+              6,
+              1
+            ],
+            "coverage": 103,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 1,
+            "peers": [
+              0,
+              2
+            ],
+            "coverage": 79,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 2,
+            "peers": [
+              1,
+              3
+            ],
+            "coverage": 31,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 3,
+            "peers": [
+              2,
+              4
+            ],
+            "coverage": 62,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 4,
+            "peers": [
+              3,
+              5
+            ],
+            "coverage": 124,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 5,
+            "peers": [
+              4,
+              6
+            ],
+            "coverage": 121,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 6,
+            "peers": [
+              5,
+              0
+            ],
+            "coverage": 115,
+            "remaining": 1,
+            "observations": 1
+          }
+        ],
+        [
+          {
+            "id": 0,
+            "peers": [
+              6,
+              1
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 1,
+            "peers": [
+              0,
+              2
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 2,
+            "peers": [
+              1,
+              3
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 3,
+            "peers": [
+              2,
+              4
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 4,
+            "peers": [
+              3,
+              5
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 5,
+            "peers": [
+              4,
+              6
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 6,
+            "peers": [
+              5,
+              0
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          }
+        ],
+        [
+          {
+            "id": 0,
+            "peers": [
+              6,
+              1
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 1,
+            "peers": [
+              0,
+              2
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 2,
+            "peers": [
+              1,
+              3
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 3,
+            "peers": [
+              2,
+              4
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 4,
+            "peers": [
+              3,
+              5
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 5,
+            "peers": [
+              4,
+              6
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 6,
+            "peers": [
+              5,
+              0
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          }
+        ],
+        [
+          {
+            "id": 0,
+            "peers": [
+              6,
+              1
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 1,
+            "peers": [
+              0,
+              2
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 2,
+            "peers": [
+              1,
+              3
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 3,
+            "peers": [
+              2,
+              4
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 4,
+            "peers": [
+              3,
+              5
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 5,
+            "peers": [
+              4,
+              6
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          },
+          {
+            "id": 6,
+            "peers": [
+              5,
+              0
+            ],
+            "coverage": 127,
+            "remaining": 1,
+            "observations": 1
+          }
+        ]
+      ],
+      "messages": 70,
+      "payloadBytes": 4620,
+      "consensusAt": 3,
+      "candidates": 520
+    },
+    "address": {
+      "schema": "nsnf1",
+      "raw": "12.3.?.?.?.?.?.?.?.?.?",
+      "fields": {
+        "gate": 12,
+        "line": 3,
+        "color": null,
+        "tone": null,
+        "base": null,
+        "degree": null,
+        "minute": null,
+        "second": null,
+        "axis": null,
+        "zodiac": null,
+        "house": null
+      }
+    },
+    "allowed": [
+      {
+        "name": "reverse"
+      },
+      {
+        "name": "exchange"
+      },
+      {
+        "name": "nuclear"
+      },
+      {
+        "name": "complement"
+      },
+      {
+        "name": "flip",
+        "arg": 3
+      },
+      {
+        "name": "XNOR",
+        "arg": 26
+      }
+    ],
+    "depth": 3,
+    "generated": 1495,
+    "unique": 520,
+    "operations": 95616,
+    "consistentShortest": 1,
+    "status": "ready",
+    "program": {
+      "step": {
+        "name": "flip",
+        "arg": 3
+      },
+      "input": {
+        "step": {
+          "name": "nuclear"
+        },
+        "input": {
+          "step": {
+            "name": "reverse"
+          },
+          "input": {
+            "port": "mask6"
+          }
+        }
+      }
+    }
+  },
+  "result": {
+    "value": 13,
+    "output": 26,
+    "trace": [
+      {
+        "index": 0,
+        "from": "001101",
+        "name": "reverse",
+        "child": null,
+        "to": "101100",
+        "changed": [
+          1,
+          6
+        ]
+      },
+      {
+        "index": 1,
+        "from": "101100",
+        "name": "nuclear",
+        "child": null,
+        "to": "011110",
+        "changed": [
+          2,
+          5,
+          6
+        ]
+      },
+      {
+        "index": 2,
+        "from": "011110",
+        "name": "flip",
+        "arg": 3,
+        "child": null,
+        "to": "011010",
+        "changed": [
+          3
+        ]
+      }
+    ]
+  }
+}

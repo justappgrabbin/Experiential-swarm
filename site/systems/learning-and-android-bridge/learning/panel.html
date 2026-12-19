@@ -1,0 +1,30 @@
+<section class="panel" style="grid-column:1/-1" id="chainlab">
+<style>
+#chainlab{overflow-wrap:anywhere}#chainlab .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}#chainlab article{background:#10191e;padding:14px;border-radius:12px;border:1px solid #36464d}#chainlab select,#chainlab input{width:100%;min-width:0;max-width:100%;padding:9px;background:#122329;color:#ebf9f5;border:1px solid #40535b;border-radius:7px}#chainlab small{color:#a9ccbf}#chainlab h3{color:#b5efd2;margin:10px 0}#chainlab label{display:block;margin:7px 0}#chainlab summary{cursor:pointer;padding:9px 0}#chainlab .slotgroup{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}#chainlab button{margin:5px 0}
+</style>
+<small>MORPHMENT 41　 /　 SOURCE EXPLORER</small><h2>Read an address chain</h2>
+<p>Search one word, or use one relationship per line with is, then, needs, so, thus or →. The first and last words can refer to multiple sources. Select a card’s source to inspect its address. Unfilled positions stay unknown.</p>
+<details open><summary>Discover links across Gates</summary><small id="pathCount"></small><select id="pathGate" aria-label="Starting Gate"></select><div id="paths"></div></details>
+<textarea id="chaintext" rows="5" style="min-height:140px">Conflict is Vitality
+Conflict then Triumph
+Triumph needs Meditation
+Meditation so Innocence
+Innocence thus Survival</textarea>
+<div class="row"><button id="traceRun" class="primary">Trace chain</button><button id="traceSave">Export JSON</button></div>
+<details><summary>Restore a previous JSON trace</summary><input type="file" id="restoreTrace" accept=".json"></details><p id="traceMessage" role="status"></p>
+<div class="cg" id="traces"></div>
+<details open><summary>Inspect a constituent · 13 places</summary>
+<div id="placeFields"></div><p id="contextInfo"></p>
+<label>Source for this perspective<select id="sourceChoice"></select></label>
+<div id="surface"></div>
+<label>Source reference for manual text<input id="citeText" placeholder="Book and page, or your own observation"></label>
+<label>Manual expression<input id="manualText" placeholder="Enter a reading for this position"></label>
+<button id="keepRule">Keep reading for this address and perspective</button>
+<button id="sendAddress">Copy complete address to binding form</button>
+<p id="ruleStatus" role="status"></p>
+</details>
+<details><summary>Check the evidence · 64 Gates and 384 Lines</summary>
+<p>Complete Rave I Ching PDF pages 6–133. Open a card’s word index to search both complete PDFs for individual words of three or more letters. Companion cards use normalized opening samples with headings removed. The headings, statements, cross names and line titles are indexed separately. Blue line and White Book are manual sources until verified. A match suggests a location, not a dimension assignment.</p>
+<p>94 of 384 line entries share a title with another Gate. Nine of 57 same-title pairs share their line number. Shuffling the six positions inside each Gate 10,000 times gave an average of 9.48. Matching position alone is weak evidence.</p>
+<div id="auditTable"></div></details>
+</section>

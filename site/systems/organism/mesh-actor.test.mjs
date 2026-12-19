@@ -1,0 +1,21 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {SkillMesh} from './skill-mesh.mjs';
+import {WorldContact} from './world-contact.mjs';
+import {VerifiedLearning} from './verified-learning.mjs';
+test('verified gain changes unfamiliar action selection without exposing episode or practice credit',async()=>{
+ const mesh=new SkillMesh(); for(const id of ['joe','peer','control'])mesh.join(id,[{gate:id==='control'?16:48}]);
+ const form={predicate:'remove',what:'water',from:'surface',why:'dry'};
+ const world=new WorldContact({authorize:()=>true,monitor:async()=>({enacted:true,observation:'private episode: table dry',helper:'cynthia'})});
+ const bridge=new VerifiedLearning({world,mesh,namespace:'transfer',evaluate:()=>({gate:48,skill:'clean',action:'wipe',gain:1,morphology:form})});
+ const peer=mesh.actor('peer'),control=mesh.actor('control');
+ const actions=[{...form,verb:'absorb'},{...form,predicate:'observe',verb:'inspect'}];
+ const count=api=>Array.from({length:1000},(_,i)=>api.chooseMorphology('clean',actions,()=> (i+.5)/1000)).filter(x=>x.verb==='absorb').length;
+ assert.equal(count(peer),500); const joe=world.actor('joe');joe.forecast('private prediction');await joe.contact({channel:'phone',target:'table'});bridge.reconcile();
+ assert.equal(count(peer),524);assert.equal(count(control),500);
+ assert.deepEqual(Object.keys(peer).sort(),['choose','chooseMorphology','choosePlan','plan']);
+ assert.equal(peer.record,undefined);assert.equal(peer.events,undefined);assert.equal(peer.get,undefined);
+ assert.equal(mesh.get('peer').skills.get('clean').get('wipe'),.1);
+ const edges=mesh.projections.get('knowledge'); assert.deepEqual(edges.get('joe').map(e=>[e.to,e.relation]),[['joe','practiced'],['peer','received']]); console.log('Matched draws: peer 500 -> 524; control 500; knowledge projection:',JSON.stringify([...edges]));
+ assert.equal(world.evidence().find(e=>e.kind==='consequence').helper,'cynthia');
+});

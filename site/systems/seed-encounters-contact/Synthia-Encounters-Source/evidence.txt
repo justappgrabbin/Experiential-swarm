@@ -1,0 +1,15 @@
+PASS native bonds, two transfers, task rejection, minimal packet, nested lineage
+PASS recovery at every tick and replay mismatch
+PASS B original 64/64 without A, B descendant 64/64 without A, C descendant 64/64 without A or B tools
+PASS no proximity, incompatible line, no consent, unsupported instruction, budget
+{
+  node: 'v24.24.0',
+  platform: 'linux',
+  arch: 'x64',
+  fiveTickMedianMs: 3.435766000000001,
+  p95ms: 5.393048000000022,
+  processPeakKiB: 69176
+}
+158.0.8127.0 []
+Replay matched all 5 ticks.
+PASS offline 390px • manual and automatic • custom input • reload • export/import • line and sharing controls

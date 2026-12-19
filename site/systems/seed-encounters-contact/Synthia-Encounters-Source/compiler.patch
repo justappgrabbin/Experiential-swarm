@@ -1,0 +1,27 @@
+--- seed/core.mjs	2026-12-18 20:32:58.236259538 -0800
++++ compiler.mjs	2026-12-18 20:33:52.717299656 -0800
+@@ -1,5 +1,5 @@
+-import {describe,changeLine,changingLines} from './native/hexagram.js'
+-import {xnor} from './native/klein4.js'
++import {describe,changeLine,changingLines} from './seed/native/hexagram.js'
++import {xnor} from './seed/native/klein4.js'
+ export const version='seed/1'
+ export const schemas={
+  rules1:'planetary dimension gate line color tone base degree minute second arcSecond zodiac house',
+@@ -59,7 +59,7 @@
+  }
+ }
+ const universe=Uint8Array.from({length:64},(_,i)=>i)
+-export function compile(request,levelOfReuse=0){
++export function compile(request,levelOfReuse=0,localTool=null){
+  if(levelOfReuse>3)throw Error("Reuse depth exceeded")
+  const {schema,raw,pairs,peer}=request,address=parse(schema,raw)
+  if(!Array.isArray(pairs)||!pairs.length||pairs.length>64)throw Error('Supply 1–64 examples')
+@@ -75,6 +75,7 @@
+  if(line!==null)ops.push({name:'flip',arg:line})
+  if(peer!=null)ops.push({name:'XNOR',arg:mask(peer)})
+  let prior
++ if(localTool){prior=localTool;ops.push({name:"reuse"})}
+  if(request.prior){
+   prior=compile(request.prior,levelOfReuse+1)
+   if(!prior.run||!compare(address,prior.address).exactRecord)throw Error("Reuse requires a resolved tool at the same address record")

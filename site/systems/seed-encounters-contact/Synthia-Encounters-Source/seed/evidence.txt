@@ -1,0 +1,24 @@
+PASS 64 masks, 384 flips, 24576 binary cases, 7 examples + 57 held-out outputs
+PASS schemas, invalid values, line ablation, contradiction, ambiguity and native XNOR
+PASS nested execution, replay, changed result rejected, reuse scope
+{
+  node: 'v24.24.0',
+  platform: 'linux',
+  arch: 'x64',
+  p50ms: 1.4377759999999853,
+  p95ms: 2.981240000000014,
+  peakProcessKiB: 65824,
+  generated: 175,
+  unique: 95,
+  tableEntries: 11136
+}
+158.0.8127.0 []
+input
+001101
+reverse
+101100
+nuclear
+011110
+flip 3
+011010 Run saved locally.
+PASS offline file, composition, 390px width, reload, replay, export/import
