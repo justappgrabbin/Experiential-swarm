@@ -23,3 +23,9 @@ Note: the tell bar's existing "new form" path still calls the coder in become.js
 ## Coder model off by default
 
 The Qwen2.5-Coder 0.5B coder in become.js now sits behind a "Coder model" checkbox that is off by default, like the TinyLlama teacher. With it off, telling Synthia about a form she doesn't have makes no model download. She says she can't write a form from words alone and asks for an example. The rules-only coder is finish.js: drop an app whose functions are missing, along with asserts for what they must return, and the units build each function from the toolbox and learned abilities, then check it against the examples. Nothing was removed. Ticking the box brings the Qwen path back exactly as it was.
+
+## Optional models: download buttons
+
+Next to the Coder model and Teacher checkboxes are "Download coder" (Qwen2.5-Coder 0.5B Instruct) and "Download teacher" (TinyLlama 1.1B Chat). Nothing downloads until one is pressed. The button uses the same model id, CDN and dtype as the helper, so the files it caches are the ones that helper uses. Progress shows in MB, and when the download finishes that model is switched on. Untick it to turn it off; the files stay cached.
+
+Fix: become.js and placememory.js chose WebGPU whenever `navigator.gpu` existed, which fails on browsers that expose WebGPU without a usable GPU. They now ask for an adapter first and fall back to CPU (WASM) when there isn't one. Tested: the coder downloads and turns on in Chrome with no GPU.

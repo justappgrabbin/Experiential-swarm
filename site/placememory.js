@@ -73,7 +73,7 @@ export const fromJSON = s => { try { const m = JSON.parse(s); return m?.entries 
 export function tinyLlamaTeacher({ model = "Xenova/TinyLlama-1.1B-Chat-v1.0", cdn = "https://cdn.jsdelivr.net/npm/@huggingface/transformers", dtype } = {}) {
   let gen = null;
   return async prompt => {
-    if (!gen) { const { pipeline } = await import(cdn); const gpu = typeof navigator !== "undefined" && !!navigator.gpu;
+    if (!gen) { const { pipeline } = await import(cdn); let gpu = false; try { gpu = typeof navigator !== "undefined" && !!(await navigator.gpu?.requestAdapter()) } catch {} // a WebGPU object with no adapter falls back to CPU;
       gen = await pipeline("text-generation", model, gpu ? { dtype: dtype ?? "q4f16", device: "webgpu" } : { dtype: dtype ?? "q4" }); }
     const out = await gen(prompt, { max_new_tokens: 120 });
     return String(out?.[0]?.generated_text ?? "").slice(prompt.length);

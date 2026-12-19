@@ -75,7 +75,7 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <div id="rules" style="padding:6px 10px;font-size:13px;color:#cfd"></div>
 <div id="life" style="padding:6px 10px;font-size:13px;color:#cfe"></div>
 <div id="selfbox" style="padding:6px 10px;font-size:13px;color:#dfc"></div>
-<div id="meshbox" style="padding:6px 10px;font-size:13px;color:#cdf"><label><input id="meshon" type="checkbox"> <b>Mesh</b> (share across fields, tabs, models)</label> <button id="meshback">◀ Back</button> <label><input id="teachon" type="checkbox"> Teacher (TinyLlama, big download, only when stuck)</label> <label><input id="coderon" type="checkbox"> Coder model (Qwen, download; off = the units build it)</label><div id="teachout"></div> <span id="meshst"></span><div id="meshlist"></div></div>
+<div id="meshbox" style="padding:6px 10px;font-size:13px;color:#cdf"><label><input id="meshon" type="checkbox"> <b>Mesh</b> (share across fields, tabs, models)</label> <button id="meshback">◀ Back</button> <label><input id="teachon" type="checkbox"> Teacher (TinyLlama, big download, only when stuck)</label> <label><input id="coderon" type="checkbox"> Coder model (Qwen, download; off = the units build it)</label> <span id="optmodels"><button data-model="onnx-community/Qwen2.5-Coder-0.5B-Instruct" data-flag="synthia-coder" data-box="coderon">Download coder</button> <button data-model="Xenova/TinyLlama-1.1B-Chat-v1.0" data-flag="synthia-teacher" data-box="teachon">Download teacher</button> <span id="optst" style="font-size:12px"></span></span><div id="teachout"></div> <span id="meshst"></span><div id="meshlist"></div></div>
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap"><input id="ask" placeholder="look something up, or owner/repo" style="flex:1;min-width:180px;background:#11131a;color:#dde;border:1px solid #445;border-radius:6px;padding:6px">
 <button id="lookup">Look it up</button><button id="repo">Learn from repo</button></div><div id="found" style="padding:6px 10px;font-size:13px;color:#cde"></div>
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="color:#cfe;font-size:13px">Bookshelf</b>
@@ -87,6 +87,22 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <script type="module">
 // Renderer only reads the swarm and passes touches in; the swarm does everything itself.
 import { kleinAsk } from "./klein_ask.js";
+// Optional language models: nothing downloads unless a button is pressed. Same model ids, same CDN and same
+// dtype choice as become.js / placememory.js, so the browser cache they fill is the one those helpers then use.
+for (const b of document.querySelectorAll("#optmodels button")) b.onclick = async () => {
+  const st = document.getElementById("optst"), name = b.textContent.replace("Download ", "");
+  b.disabled = true; st.textContent = `getting the ${name}…`;
+  try {
+    const { pipeline } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers");
+    let gpu = false; try { gpu = !!(await navigator.gpu?.requestAdapter()); } catch {} const seen = {};
+    await pipeline("text-generation", b.dataset.model, { ...(gpu ? { dtype: "q4f16", device: "webgpu" } : { dtype: "q4" }),
+      progress_callback: e => { if (e.status === "progress" && e.total) { seen[e.file] = [e.loaded, e.total];
+        const [l, t] = Object.values(seen).reduce((a, [x, y]) => [a[0] + x, a[1] + y], [0, 0]); st.textContent = `${name}: ${(l / 1e6).toFixed(0)} / ${(t / 1e6).toFixed(0)} MB`; } } });
+    localStorage.setItem(b.dataset.flag, "1"); const box = document.getElementById(b.dataset.box); box.checked = true;
+    st.textContent = `${name} downloaded and switched on (untick to turn it off; it stays cached)`;
+  } catch (e) { st.textContent = `${name} couldn't download here: ${e.message}`; }
+  b.disabled = false;
+};
 import { LivingSwarm } from "./living.js"; window.__S = null;
 import { loadVocabulary, dressAll } from "./vocabulary.js"; await loadVocabulary();
 import { addressOf } from "./address.js";

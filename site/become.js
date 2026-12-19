@@ -82,7 +82,7 @@ export function sealedPage(html) {
 export function qwenCoder({ model = "onnx-community/Qwen2.5-Coder-0.5B-Instruct", cdn = "https://cdn.jsdelivr.net/npm/@huggingface/transformers" } = {}) {
   let gen = null
   return async (request, onStatus = () => {}) => {
-    if (!gen) { onStatus("waking the coder…"); const { pipeline } = await import(cdn); const gpu = typeof navigator !== "undefined" && !!navigator.gpu
+    if (!gen) { onStatus("waking the coder…"); const { pipeline } = await import(cdn); let gpu = false; try { gpu = typeof navigator !== "undefined" && !!(await navigator.gpu?.requestAdapter()) } catch {} // a WebGPU object with no adapter falls back to CPU
       gen = await pipeline("text-generation", model, gpu ? { dtype: "q4f16", device: "webgpu" } : { dtype: "q4" }) }
     onStatus("writing…")
     const messages = [{ role: "system", content: "You write one complete, self-contained HTML page with inline CSS and JavaScript. No external resources. Reply with only the HTML." },
