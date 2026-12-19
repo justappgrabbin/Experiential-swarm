@@ -1,0 +1,373 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Synthia · Six-line workshop</title>
+<style>
+*{box-sizing:border-box}body{background:#101c21;color:#eaf2ef;font:16px/1.5 system-ui;margin:0}main{max-width:930px;margin:auto;padding:28px 5%}header,small,summary{color:#93dfcd}header{font:700 13px monospace;letter-spacing:3px}h1{font:normal clamp(34px,6vw,54px) Georgia;margin:18px 0 0}p{color:#bed0d1;margin:8px 0 18px}section{border-top:1px solid #395054;padding:18px 0}article{display:grid;grid-template-columns:1fr 1fr;gap:32px}input,textarea,select,button{font:16px monospace;color:inherit;background:#192e35;padding:11px;border:1px solid #456167;border-radius:6px;width:100%;margin:5px 0 12px}button,summary{cursor:pointer}button{font:600 16px system-ui}button:hover{border-color:#8ae5cb}#go{background:#a1ead6;color:#112928}textarea{height:132px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}#out{font:32px monospace;color:#ffcf88}#route div{padding:10px 0;border-bottom:1px solid #385054;display:flex;justify-content:space-between}#route b{font:19px monospace}label{display:block}input[type=checkbox]{width:auto}article>*{min-width:0}@media(max-width:670px){article{display:block}main{padding-top:20px}}
+</style><main>
+<header>SYNTHIA / SEED 01</header><h1>Six-line workshop</h1>
+<p>Give the field examples of a change. Test the rule it finds on a new six-bit input. The rightmost bit is line 1.</p>
+<article><section>
+<label>Examples · input → output<textarea id=pairs spellcheck=false></textarea></label>
+<label>Test input<input id=value value=001101></label>
+<details><summary>Address &amp; operators</summary>
+<label>Source schema<select id=schema><option>nsnf1</option><option>rules1</option><option>opening1</option></select></label>
+<small id=fields></small>
+<label>Address · ? keeps a value unknown<input id=raw></label>
+<p>Only Line enables a flip here. This is an experimental constraint. No gate sequence is assumed.</p>
+<label>Optional XNOR operand<input id=peer></label></details>
+<label><input type=checkbox id=reuse> Include the last resolved tool in this search</label>
+<button id=go>Find &amp; run a rule</button>
+<button id=next>Try a second task with this tool</button>
+</section><section aria-live=polite>
+<small id=state>RESULT</small><div id=out></div><div id=route></div><p id=stats></p>
+<details><summary>Inspect program &amp; evidence</summary><pre id=trace></pre></details>
+</section></article>
+<section><label>Local history<select id=history></select></label>
+<button id=restore>Replay selected run</button><button id=save>Export current run</button>
+<label>Check and replay an exported run<input type=file id=file accept=".json"></label>
+<p id=notice></p><small>Works offline. Runs include the complete address. Keep exported records private. Browser storage can be cleared.</small>
+</section></main>
+<script type=module>
+// kingwen.js — verified King Wen <-> 6-bit line mask lookup.
+// Source: OEIS A102241, "hexagrams of the Yi Jing in King Wen order, top line = 2^5,
+// bottom line = 2^0". Index i holds the mask of King Wen hexagram i+1.
+// Bit 0 = bottom line, bit 5 = top line, 1 = solid/yang, 0 = broken/yin.
+export const KW_MASK = [63, 0, 17, 34, 23, 58, 2, 16, 55, 59, 7, 56, 61, 47, 4, 8, 25, 38, 3, 48, 41, 37, 32, 1,
+  57, 39, 33, 30, 18, 45, 28, 14, 60, 15, 40, 5, 53, 43, 20, 10, 35, 49, 31, 62, 24, 6, 26, 22, 29, 46, 9, 36, 52,
+  11, 13, 44, 54, 27, 50, 19, 51, 12, 21, 42];
+
+const MASK_TO_KW = new Array(64);
+KW_MASK.forEach((m, i) => { MASK_TO_KW[m] = i + 1; });
+
+/** King Wen number (1..64) for a bottom-to-top 6-bit mask. Binary index is NOT the King Wen number. */
+export function kingWenFromMask(mask) { return MASK_TO_KW[mask & 0x3f]; }
+/** 6-bit mask for a King Wen number (1..64). */
+export function maskFromKingWen(kw) { return KW_MASK[kw - 1]; }
+/** Unicode hexagram glyph: U+4DC0..U+4DFF in King Wen order. */
+export function hexagramGlyph(kw) { return String.fromCodePoint(0x4dc0 + kw - 1); }
+export function hexagramCodePoint(kw) { return "U+" + (0x4dc0 + kw - 1).toString(16).toUpperCase(); }
+
+// hexagram.js — six-bit extraction, trigrams, changing lines.
+
+
+export const TRIGRAMS = ["Kun ☷", "Zhen ☳", "Kan ☵", "Dui ☱", "Gen ☶", "Li ☲", "Xun ☴", "Qian ☰"];
+// index = 3-bit value, bottom line = bit 0 (☷=000 Earth, ☳=001 Thunder bottom-yang, ... ☰=111 Heaven)
+// check: Zhen (thunder) = yang bottom only = 001; Gen (mountain) = yang top only = 100; Kan (water) = middle = 010
+
+/** Split an 8-bit byte into its six-line mask and two-bit register. */
+export function fromByte(byte) {
+  const mask = byte & 0x3f, register = (byte >>> 6) & 0x03;
+  return { byte, mask, register, ...describe(mask) };
+}
+
+/** Everything the six lines say about themselves. */
+export function describe(mask) {
+  mask &= 0x3f;
+  const lowerTrigram = mask & 0x07, upperTrigram = (mask >>> 3) & 0x07, kingWen = kingWenFromMask(mask);
+  const lines = [0, 1, 2, 3, 4, 5].map(i => (mask >>> i) & 1);          // bottom -> top
+  return { mask, lines, lowerTrigram, upperTrigram, lowerName: TRIGRAMS[lowerTrigram], upperName: TRIGRAMS[upperTrigram],
+           kingWen, glyph: hexagramGlyph(kingWen), codePoint: hexagramCodePoint(kingWen) };
+}
+
+/** Lines that change between two states (bit i set = line i+1 changes). */
+export function changingLines(previousMask, nextMask) {
+  const changed = (previousMask ^ nextMask) & 0x3f;
+  return { changed, lines: [0, 1, 2, 3, 4, 5].filter(i => (changed >>> i) & 1).map(i => i + 1) };
+}
+
+/** Flip exactly one line (1..6). */
+export function changeLine(mask, line) { return (mask ^ (1 << (line - 1))) & 0x3f; }
+
+/**
+ * Project a code point wider than one byte into six bits WITHOUT discarding it:
+ * returns the original code point and UTF-8 bytes plus the projection record.
+ */
+export function projectCodePoint(cp) {
+  const utf8 = [...new TextEncoder().encode(String.fromCodePoint(cp))];
+  const last = utf8[utf8.length - 1];
+  return { codePoint: cp, utf8, projection: { rule: "last UTF-8 byte & 0x3F", fromByte: last, ...fromByte(last) } };
+}
+
+// klein4.js — Klein's Analogical Transformation Operator (ATO) and the Boolean Klein-4 group.
+// Source: S. Klein, "The Analogical Foundations of Creativity in Language, Culture & the Arts"
+// (CSNLP-8 1999 / Language, Vision & Music 2002), Table 3 and the ATO section, read directly.
+//   strong equivalence (XNOR): 1 where bits match, 0 where they differ.
+//   *ab = *ba     *a*ab = b     *b*ab = a
+// Vectors are plain arrays of 0/1 so any length works (6-bit hexagram, 9-bit sound, n-bit meaning).
+
+export const xnor = (a, b) => {
+  if (a.length !== b.length) throw new Error(`ATO length mismatch ${a.length} vs ${b.length}`);
+  return a.map((x, i) => (x === b[i] ? 1 : 0));
+};
+
+/** *ab — the operator that carries a onto b (Klein's emergent third value). */
+export const ato = xnor;
+
+/** A : B :: C : ?  ->  D = *C(*AB) */
+export const analogy = (A, B, C, op = "xnor") => OPS[op](C, OPS[op](A, B));
+
+/** Fold any number of vectors through the ATO (a cluster's own emergent vector). */
+export const fold = (vs, op = "xnor") => vs.reduce((acc, v) => OPS[op](acc, v));
+const OPS = { xnor: (a, b) => xnor(a, b), xor: (a, b) => xor(a, b) };
+
+export const bits = (s) => [...s].map(Number);
+export const str = (v) => v.join("");
+export const toBits = (n, width) => Array.from({ length: width }, (_, i) => (n >> (width - 1 - i)) & 1);
+export const fromBits = (v) => v.reduce((n, b) => (n << 1) | b, 0);
+export const hamming = (a, b) => a.reduce((d, x, i) => d + (x !== b[i]), 0);
+
+// ---- NAND: the universal primitive underneath ---------------------------------------------
+// NAND alone can build every Boolean function. It is NOT invertible (NAND(a,b) cannot give back
+// a or b), so it is not an ATO and does not form the Klein-4 group — it is the matter the
+// reversible operators are built from. XOR = 4 NANDs, XNOR = XOR + 1 NAND (as NOT).
+export const nand1 = (a, b) => (a & b) ? 0 : 1;
+export const nand = (a, b) => a.map((x, i) => nand1(x, b[i]));
+export const xorFromNand1 = (a, b) => { const n = nand1(a, b); return nand1(nand1(a, n), nand1(b, n)); };
+export const xnorFromNand1 = (a, b) => { const x = xorFromNand1(a, b); return nand1(x, x); };
+export const xorFromNand = (a, b) => a.map((x, i) => xorFromNand1(x, b[i]));
+export const xnorFromNand = (a, b) => a.map((x, i) => xnorFromNand1(x, b[i]));
+
+// ---- All gates (user's logic-gate charts, Nov 24) -------------------------------------------
+// Every 2-input Boolean function is its 4-row output column read as a number 0..15
+// (rows a,b = 00,01,10,11). Derived, not tabled: gate(n)(a,b) = bit (2a+b) of n.
+export const gate1 = (n) => (a, b) => (n >> (2 * a + b)) & 1;
+export const GATE_CODES = { FALSE: 0, NOR: 1, XOR: 6, NAND: 7, AND: 8, XNOR: 9, OR: 14, TRUE: 15 };
+export const gate = (name) => { const f = gate1(GATE_CODES[name]); return (a, b) => a.map((x, i) => f(x, b[i])); };
+export const not = (a) => a.map(x => 1 - x);
+export const buffer = (a) => a.slice();
+/** Tri-state buffer: EN=1 passes A, EN=0 gives "Z" (high impedance, disconnected). */
+export const triState = (a, en) => a.map((x, i) => (en[i] ? x : "Z"));
+/** Invertible gates = the ones that can be an ATO (can give an input back). Only XOR and XNOR. */
+export const invertible = (n) =>
+  [0, 1].every(a => new Set([0, 1].map(b => gate1(n)(a, b))).size === 2) &&   // b recoverable from a
+  [0, 1].every(b => new Set([0, 1].map(a => gate1(n)(a, b))).size === 2);     // a recoverable from b
+// NOR is universal too: NOT = NOR(a,a), OR = NOT(NOR), AND = NOR(NOT a, NOT b)
+export const nor1 = gate1(1);
+export const andFromNor1 = (a, b) => nor1(nor1(a, a), nor1(b, b));
+
+// ---- Klein's three tables (Creativity paper p.2, read from the page image) ----------------
+// TABLE 1: two truth tables side by side — Exclusive Or ("a or b, but not both") and
+// Strong Equivalence ("a if and only if b"). Both operators are kept; Klein: "the truth table for
+// either exclusive-OR, or strong equivalence may be used to compute analogical operators".
+export const xor = (a, b) => {
+  if (a.length !== b.length) throw new Error(`XOR length mismatch ${a.length} vs ${b.length}`);
+  return a.map((x, i) => (x === b[i] ? 0 : 1));
+};
+export const OPERATORS = { xnor, xor };
+export const table1 = () => [[1, 1], [1, 0], [0, 1], [0, 0]].map(([a, b]) =>
+  ({ a, b, xor: xor([a], [b])[0], xnor: xnor([a], [b])[0] }));
+
+// TABLE 2: the arithmetic behind them. The printed table shows mod-2 addition (non-carry) and
+// mod-2 subtraction — both give XOR. Klein's text says strong equivalence is "the rules for
+// multiplying the signs, + and -", which the printed table does not show; it is added here so the
+// +/- polarity reading exists: 1 = +, 0 = -, and (+)(+)=+, (-)(-)=+, (+)(-)=-  ==  XNOR.
+export const mod2add = (a, b) => (a + b) % 2;
+export const mod2sub = (a, b) => ((a - b) % 2 + 2) % 2;
+export const signMul = (a, b) => ((a ? 1 : -1) * (b ? 1 : -1)) > 0 ? 1 : 0;
+export const table2 = () => [[1, 1], [1, 0], [0, 1], [0, 0]].map(([a, b]) =>
+  ({ a, b, add: mod2add(a, b), sub: mod2sub(a, b), signs: signMul(a, b) }));
+
+// TABLE 3: "a 4-valued truth table using binary integers, and the logic of either operator" =
+// the Klein-4 group. Klein prints the XNOR version; the XOR version is the same group relabelled.
+export const K4 = ["00", "01", "10", "11"];
+export const k4table = (op = "xnor") => K4.map(r => K4.map(c => str(OPERATORS[op](bits(r), bits(c)))));
+export const PRINTED_TABLE3 = [["11", "10", "01", "00"], ["10", "11", "00", "01"],
+  ["01", "00", "11", "10"], ["00", "01", "10", "11"]];
+
+/** Which of the three flips relates two elements of the Klein-4 group (or "same"). */
+export function k4Relation(a, b) {
+  const d = str(xnor(bits(a), bits(b)));   // 11 = identical under XNOR
+  return { "11": "same", "10": "flip-second", "01": "flip-first", "00": "flip-both" }[d];
+}
+
+
+
+export const version='seed/1'
+export const schemas={
+ rules1:'planetary dimension gate line color tone base degree minute second arcSecond zodiac house',
+ nsnf1:'gate line color tone base degree minute second axis zodiac house',
+ opening1:'dimension planet gate line zodiac gateline color tone base degree minute second house'
+}
+const ranges={gate:[1,64],line:[1,6],color:[1,6],tone:[1,6],base:[1,5],degree:[0,29],minute:[0,59],second:[0,59],arcSecond:[0,99]}
+export function parse(schema,raw){
+ const fail=(field,value,range)=>{throw Error(JSON.stringify({operation:'parse',schema,field,value,range,raw}))}
+ if(!Object.hasOwn(schemas,schema))fail('schema',schema,Object.keys(schemas))
+ if(typeof raw!=='string'||raw.length>512)fail('address',raw,'text up to 512')
+ const names=schemas[schema].split(' '), parts=raw.split('.'),fields={}
+ if(parts.length!==names.length)fail('arity',parts.length,names.length)
+ names.forEach((k,i)=>{
+  const v=parts[i],r=ranges[k]
+  if(v==='?'||v==='')fields[k]=null
+  else if(r){
+   if(!/^\d+$/.test(v)||+v<r[0]||+v>r[1])fail(k,v,r)
+   fields[k]=+v
+  }else fields[k]=v
+ })
+ return Object.freeze({schema,raw,fields:Object.freeze(fields)})
+}
+export const serialize=a=>a.raw
+export function compare(a,b){
+ const components=Array.from(new Set([...Object.keys(a.fields),...Object.keys(b.fields)])).map(field=>{
+ const left=a.fields[field]??null,right=b.fields[field]??null
+ return {field,left,right,status:a.schema!==b.schema?'different schema':left===null||right===null?'unknown':left===right?'equal':'different'}
+ })
+ return {exactRecord:a.schema===b.schema&&a.raw===b.raw,components}
+}
+export function mask(v){
+ if(!Number.isInteger(v)||v<0||v>63)throw RangeError('Expected a six-bit integer, received '+v)
+ return v
+}
+export const binary=v=>mask(v).toString(2).padStart(6,'0')
+const pack=lines=>lines.reduce((n,v,i)=>n|(v<<i),0)
+export function op(name,a,b){
+ mask(a)
+ switch(name){
+ case 'flip':if(!Number.isInteger(b)||b<1||b>6)throw Error('Line outside 1–6')
+ return changeLine(a,b)
+ case 'reverse':return pack(describe(a).lines.reverse())
+ case 'exchange':return (a>>3)|((a&7)<<3)
+ case 'nuclear':return pack([1,2,3,2,3,4].map(i=>(a>>i)&1))
+ case 'complement':case 'NOT':return a^63
+ }
+ mask(b)
+ switch(name){
+ case 'AND':return a&b
+ case 'OR':return a|b
+ case 'XOR':return a^b
+ case 'XNOR':return pack(xnor(describe(a).lines,describe(b).lines))
+ case 'NAND':return 63^(a&b)
+ case 'NOR':return 63^(a|b)
+ default:throw Error('Unknown operator')
+ }
+}
+const universe=Uint8Array.from({length:64},(_,i)=>i)
+export function compile(request,levelOfReuse=0){
+ if(levelOfReuse>3)throw Error("Reuse depth exceeded")
+ const {schema,raw,pairs,peer}=request,address=parse(schema,raw)
+ if(!Array.isArray(pairs)||!pairs.length||pairs.length>64)throw Error('Supply 1–64 examples')
+ const evidence=new Map()
+ for(const pair of pairs){
+  if(!Array.isArray(pair)||pair.length!==2)throw Error('Expected input and output')
+  const [x,y]=pair.map(mask)
+  if(evidence.has(x)&&evidence.get(x)!==y)throw Error('Conflicting observations for '+binary(x))
+  evidence.set(x,y)
+ }
+ const line=address.fields.line
+ const ops=['reverse','exchange','nuclear','complement'].map(name=>({name}))
+ if(line!==null)ops.push({name:'flip',arg:line})
+ if(peer!=null)ops.push({name:'XNOR',arg:mask(peer)})
+ let prior
+ if(request.prior){
+  prior=compile(request.prior,levelOfReuse+1)
+  if(!prior.run||!compare(address,prior.address).exactRecord)throw Error("Reuse requires a resolved tool at the same address record")
+  ops.push({name:"reuse"})
+ }
+ const apply=(s,v)=>s.name==="reuse"?prior.run(v).output:op(s.name,v,s.arg)
+ const field={address,evidence,ops,seen:new Set(),tested:0,operations:0}
+ // All four projections read the same field. A node is a callable map from
+ // six bits to six bits. Its parent stays available for nested evaluation.
+ const Being=table=>Array.from(table).join(',')
+ const Movement=(parent,step)=>{
+  const table=parent.table.map(v=>apply(step,v))
+  field.operations+=64
+  return {table,step,parent}
+ }
+ const Evolution=node=>[...field.evidence].every(([x,y])=>node.table[x]===y)
+ const Design=node=>field.ops.filter(s=>s.name!=='flip'||s.arg===field.address.fields.line)
+ let level=[{table:universe}],matches=[],depth=0
+ for(;depth<=5;depth++){
+  const unique=[]
+  for(const node of level){
+   field.tested++
+   const key=Being(node.table)
+   if(field.seen.has(key))continue
+   field.seen.add(key)
+   unique.push(node)
+   if(Evolution(node))matches.push(node)
+  }
+  if(matches.length||depth===5)break
+  level=unique.flatMap(node=>Design(node).map(step=>Movement(node,step)))
+ }
+ const space={version,address,allowed:ops,depth,generated:field.tested,unique:field.seen.size,operations:field.operations,consistentShortest:matches.length}
+ if(!matches.length)return {...space,status:'unresolved'}
+ if(matches.length>1){
+  const probe=universe.find(x=>matches.some(m=>m.table[x]!==matches[0].table[x]))
+  return {...space,status:'ambiguous',probe,alternatives:[...new Set(matches.map(m=>m.table[probe]))]}
+ }
+ const tree=node=>node.parent?{step:node.step,input:tree(node.parent)}:{port:'mask6'}
+ const program=tree(matches[0])
+ function run(value){
+  const trace=[]
+  function visit(node){
+   if(!node.step)return mask(value)
+   const from=visit(node.input),{name,arg}=node.step,child=name==="reuse"?prior.run(from):null,to=child?child.output:apply(node.step,from)
+   trace.push({index:trace.length,from:binary(from),name,arg,child,to:binary(to),changed:changingLines(from,to).lines})
+   return to
+  }
+  const output=visit(program)
+  return {value,output,trace}
+ }
+ for(const x of universe)if(run(x).output!==matches[0].table[x])throw Error('Compilation mismatch')
+ return {...space,status:'ready',program,run}
+}
+export function record(request,value){
+ const {run,...decision}=compile(request)
+ return JSON.parse(JSON.stringify({request,value:mask(value),decision,result:run?.(value)}))
+}
+export function replay(event){
+ const next=record(event.request,event.value)
+ if(JSON.stringify(next)!==JSON.stringify(event))throw Error('Replay mismatch or unsupported version')
+ return next
+}
+
+const el=id=>document.getElementById(id),say=(id,s)=>el(id).textContent=s
+const example={"schema":"nsnf1","raw":"12.3.?.?.?.?.?.?.?.?.?","pairs":[[0,4],[1,4],[2,36],[4,16],[8,14],[16,5],[32,4]],"peer":26}
+
+let last,current
+const read=s=>{if(!/^[01]{6}$/.test(s))throw Error('Expected six bits, received '+s);return parseInt(s,2)}
+function loadForm(r,v){
+ el('schema').value=r.schema;el('raw').value=r.raw;el('peer').value=r.peer==null?'':binary(r.peer)
+ el('pairs').value=r.pairs.map(row=>row.map(binary).join(' → ')).join('\n')
+ el('value').value=binary(v);el('reuse').checked=false;say('fields',schemas[r.schema])
+}
+function render(e){
+ current=e
+ const d=e.decision,t=e.result
+ say('state',d.status.toUpperCase()+' / '+d.consistentShortest+' SHORTEST MAP'+(d.consistentShortest===1?'':'S'))
+ say('out',t?binary(t.output):d.status==='ambiguous'?'Try '+binary(d.probe):'No match')
+ const box=el('route');box.replaceChildren()
+ if(t){
+ last=e.request
+ for(const step of [{name:'input',to:binary(e.value)},...t.trace]){
+ const row=document.createElement('div'),b=document.createElement('b')
+ b.textContent=step.to;row.append(step.name+(step.arg!=null?' '+step.arg:''),b);box.append(row)
+ }
+ }else box.textContent=d.alternatives?'Add the expected output for this input. Candidates give '+d.alternatives.map(binary).join(', '):'No rule fits within five steps. Check examples and the enabled operators.'
+ say('stats',d.unique+' distinct maps checked · '+d.operations+' table entries evaluated')
+ say('trace',JSON.stringify(e,null,2))
+}
+const prefix='synthia.seed1.'
+function historyList(){
+ el('history').replaceChildren()
+ Object.keys(localStorage).filter(k=>k.startsWith(prefix)).sort().reverse().forEach(k=>el('history').add(new Option(new Date(+k.split('.')[2]).toLocaleString(),k)))
+}
+function guard(fn){return async()=>{say('notice','');try{await fn()}catch(err){current=null;say('state','CHECK INPUT');say('out','');say('route',err.message);say('stats','');say('trace','')}}}
+el('go').onclick=guard(()=>{
+ const r={schema:el('schema').value,raw:el('raw').value,pairs:el('pairs').value.trim().split(/\r?\n/).map((row,i)=>{
+ try{return row.trim().split(/[\s→,>]+/).map(read)}catch(e){throw Error('Row '+(i+1)+' · '+e.message)}}),peer:el('peer').value?read(el('peer').value):null}
+ if(el('reuse').checked){if(!last)throw Error('Run or restore a tool first');r.prior=last}
+ render(record(r,read(el('value').value)))
+ try{localStorage.setItem(prefix+Date.now()+'.'+crypto.randomUUID(),JSON.stringify(current));historyList();say('notice','Run saved locally.')}
+ catch{say('notice','Local save unavailable. Export this run to keep it.')}
+})
+el('schema').onchange=()=>say('fields',schemas[el('schema').value])
+el('next').onclick=guard(()=>{
+ if(!last)throw Error('Find a rule first')
+ loadForm({...last,prior:last,pairs:last.pairs.map(([x,y])=>[x,63^y])},13)
+ el('reuse').checked=true;say('state','NEW TASK · PREVIOUS RESULT BELOW')
+ say('notice','The target outputs have been complemented. Run again to search with the earlier tool available.')
+})
+function restore(e){replay(e);loadForm(e.request,e.value);render(e);say('notice','Replay matched the stored decision and result.')}
+el('restore').onclick=guard(()=>restore(JSON.parse(localStorage.getItem(el('history').value)||'null')??(()=>{throw Error('No saved run selected')})()))
+el('file').onchange=guard(async()=>{const f=el('file').files[0];if(f.size>100000)throw Error('Record too large');restore(JSON.parse(await f.text()))})
+el('save').onclick=guard(()=>{if(!current)throw Error('Run a task first');const a=document.createElement('a');a.download='Synthia-run.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(current)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)})
+loadForm(example,13);try{historyList()}catch{say('notice','Storage unavailable. Export runs manually.')}
+</script></html>

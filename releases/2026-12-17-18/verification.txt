@@ -1,0 +1,66 @@
+--- Seed
+PASS 64 masks, 384 flips, 24576 binary cases, 7 examples + 57 held-out outputs
+PASS schemas, invalid values, line ablation, contradiction, ambiguity and native XNOR
+PASS nested execution, replay, changed result rejected, reuse scope
+--- Encounters
+PASS native bonds, two transfers, task rejection, minimal packet, nested lineage
+PASS recovery at every tick and replay mismatch
+PASS B original 64/64 without A, B descendant 64/64 without A, C descendant 64/64 without A or B tools
+PASS no proximity, incompatible line, no consent, unsupported instruction, budget
+--- ring
+PASS ring 21,17,9,6,7,8,19 / 10,1,1,1,1,1,1 / 1,1,1,1,1,1,1 / 1,1,1,1,1,1,1 / 1,1,1,1,1,1,1 / 1,1,1,1,1,1,1 70 messages 4620 payload bytes
+PASS disconnected, missing line, ambiguity, conflicting examples
+PASS Synthia-Tool 7 seen + 57 held out, live and exported, replay, altered trace refused
+PASS Contact-Child 7 seen + 57 held out, live and exported, replay, altered trace refused
+PASS parity for 1–7 units {
+--- test_analogy
+--- test_exchange
+PASS: 64 triplets; 5 routes; mismatch, collapse, incompatibility, broken unit, duplicate, reset; first +0.080, immediate second +0.016, recovery after 60s.
+--- test_families
+--- native
+PASS registers, 4096 Klein pairs, depth 6/12/80
+PASS CRT 67600 jumps and 2000 place arithmetic round trips
+PASS binding, ambiguity, provenance, persistence, reverse 66
+PASS traversal and 25 dimensional paths
+PASS geometry, ambiguous reverse, Kin replay and immediate revisit {
+PASS Teeple duration examples
+PASS reversible HexCodec video { blocks_per_frame: 2, frames: 3, changed_blocks: 2, still_blocks: 2 }
+PASS seeded dual projection experiment [ 7114, 6893, 6657 ]
+PASS delta activated by observed transition observer/1
+PASS corrections only after completed cycles
+PASS reciprocal adjacency, directed continuity and boundary
+--- pocket
+PASS 200 rounds / 67 completions / 4 observed tools / 256 predictions / checkpoint replay
+PASS v17 recipe projections, malformed imports and static MorphOS relationship extraction
+PASS runtimeOperator init, replace, payload equality and destroy with stub host
+PASS supplied MRNN dispatcher and operator registration, close and cleanup in a DOM harness
+--- society
+PASS empty start, locality, held out predictions, two empty births, transfer, replay
+PASS counterexample reached all six units. Six withdrawals.
+PASS no exchange without participation
+PASS distinct studies, novel suffix and six-bit predictions
+PASS ambiguous continuations preserved and observations deduplicated
+PASS no birth from failed prediction
+PASS unlabelled text predicted a withheld continuation, grew to 6
+--- mesh-ui
+PASS bundled mesh, startup, input, prediction, growth and restore in VM harness
+--- assimilation
+PASS first contact, negative cases, exact arithmetic, all 64 predictions, rejection, storage and tool release
+PASS 25 nested field paths
+PASS deterministic replay and post-birth changes 17
+--- parity
+{"n":64,"synapses":3172,"oldMs":0.41057950000000004,"newMs":0.24134834999999982,"parity":"exact"}
+{"n":128,"synapses":13004,"oldMs":1.019590149999999,"newMs":0.27972420000000114,"parity":"exact"}
+{"n":256,"synapses":52704,"oldMs":4.220133950000002,"newMs":1.3818928999999969,"parity":"exact"}
+{"n":512,"synapses":212092,"oldMs":24.940101600000027,"newMs":3.9426105000000007,"parity":"exact"}
+--- public
+PASS approval, automatic learning, deduplication, rejection, cross-links, checkpoint restart, execution and recall. Node DOM and IndexedDB stand-ins.
+--- Spacetime, reproduction and Morphment
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1267.804762

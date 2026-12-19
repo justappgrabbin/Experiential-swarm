@@ -1,0 +1,112 @@
+--- a/assimilation.js
++++ b/assimilation.js
+@@ -1,10 +1,76 @@
+-import {bind,MapReader,mask,gate} from './calculator.js'
+-import {learn,split,assemble,parsePairs,apply as infer} from './learning-core.js'
+-export {learn,split,assemble,parsePairs}
++// A finite experimental grammar. Data never becomes executable JS.
++import {klein,bind,MapReader,mask,gate,changed} from './calculator.js'
++const binary=x=>/^[01]{6}$/.test(x)
++const integer=x=>/^-?(0|[1-9]\d*)$/.test(x)
+ const bits=x=>x.toString(2).padStart(6,'0')
++const check=x=>{if(typeof x!=='string'||x.length>512)throw Error('Expected text up to 512 characters');return x}
++export function split(a,b){
++ const x=Array.from(check(a)),y=Array.from(check(b))
++ let left=0,right=0
++ while(left<x.length&&x[left]===y[left])left++
++ while(right<Math.min(x.length,y.length)-left&&x.at(-1-right)===y.at(-1-right))right++
++ return {prefix:x.slice(0,left).join(''),removed:x.slice(left,x.length-right).join(''),inserted:y.slice(left,y.length-right).join(''),suffix:x.slice(x.length-right).join('')}
++}
++export function assemble(d,previous=false){
++ return d.prefix+(previous?d.removed:d.inserted)+d.suffix
++}
++function perform(r,x){
++ check(x)
++ if(r.op==='ato'){
++  if(!binary(x))return null
++  const n=parseInt(x,2),m=klein(r.a,r.b,n)
++  return {output:bits(m),from:gate(n),to:gate(m),lines:changed(n,m)}
++ }
++ if(r.op==='affine'){
++  if(!integer(x))return null
++  const n=BigInt(x)*BigInt(r.slope)+BigInt(r.offset),d=BigInt(r.den)
++  return n%d===0n?{output:String(n/d)}:null
++ }
++ const i=r.side==='start'?0:x.length-r.remove.length
++ if(i<0||!x.startsWith(r.remove,i))return null
++ return {output:x.slice(0,i)+r.insert+x.slice(i+r.remove.length)}
++}
++export function parsePairs(text){
++ if(text.length>32000)throw Error('Split this collection into smaller sets')
++ return text.split(/\r?\n/).filter(x=>x.trim()).map(x=>{
++  const p=x.split(/\s*(?:=>|→)\s*/)
++  if(p.length!==2)throw Error('Enter one pair per line using → or =>')
++  return p
++ })
++}
++export function learn(rows){
++ if(!Array.isArray(rows)||rows.length>128||rows.some(p=>!Array.isArray(p)||p.length!==2))throw Error('Use up to 128 pairs')
++ const examples=rows.map(([x,y])=>split(x,y))
++ const seen=new Map()
++ for(const [x,y] of rows){
++  if(seen.has(x)&&seen.get(x)!==y)throw Error('Conflicting outcomes for the same input')
++  seen.set(x,y)
++ }
++ if(seen.size<3)throw Error('Three distinct inputs are needed, including a check case')
++ const [[a,b],[c,d]]=[...seen],choices=[]
++ if(rows.every(p=>p.every(binary)))choices.push({op:'ato',a:parseInt(a,2),b:parseInt(b,2)})
++ else if(rows.every(p=>p.every(integer))){
++  const den=BigInt(c)-BigInt(a),slope=BigInt(d)-BigInt(b)
++  if(den)choices.push({op:'affine',den:String(den),slope:String(slope),offset:String(BigInt(b)*den-BigInt(a)*slope)})
++ }else{
++  // Anchor edits independently at each end, including repeated letters.
++  for(const side of ['start','end']){
++   const x=Array.from(a),y=Array.from(b)
++   if(side==='start'){x.reverse();y.reverse()}
++   let i=0
++   while(i<x.length&&x[i]===y[i])i++
++   const rest=t=>(side==='start'?t.slice(i).reverse():t.slice(i)).join('')
++   choices.push({op:'edit',side,remove:rest(x),insert:rest(y)})
++  }
++ }
++ const rules=choices.filter(r=>rows.every(([x,y])=>perform(r,x)?.output===y))
++ if(!rules.length)throw Error('No consistent rule in the available grammar')
++ return {rules,examples}
++}
+ export function apply(model,input){
+- const r=infer(model,input)
+- return r.lines?{...r,from:gate(parseInt(input,2)),to:gate(parseInt(r.output,2))}:r
++ const matches=model.rules.map(r=>perform(r,input)).filter(Boolean)
++ if(!matches.length||new Set(matches.map(m=>m.output)).size!==1)return {unresolved:'Outside the learned domain or competing results'}
++ return {...matches[0],parts:split(input,matches[0].output)}
+ }
+ export const storageKey='hex.capabilities.1'
+ export class Pantry{
+--- a/emergent_net.js
++++ b/emergent_net.js
+@@ -40,23 +40,8 @@
+   /** one tick: inputs (array or {index: value}) drive activity; activity spreads along synapses; co-activity strengthens them */
+   step(input = {}) {
+     const ext = i => (Array.isArray(input) ? input[i] : input[i]) ?? 0, sum = this.a.map(() => 0);
+-    // Synapses are inserted in pair order by the constructor. Store compact counts
+-    // once, avoiding a string allocation and hash lookup for every synapse per tick.
+-    if (!this._pairCounts) {
+-      const counts = new Uint8Array(this.syn.size);
+-      let first = 0, at = 0, i = -1, j = -1;
+-      for (const s of this.syn.values()) {
+-        if (s.i !== i || s.j !== j) {
+-          counts.fill(at - first, first, at);
+-          first = at; i = s.i; j = s.j;
+-        }
+-        at++;
+-      }
+-      counts.fill(at - first, first, at);
+-      this._pairCounts = counts;
+-    }
+-    let at = 0;
+-    for (const s of this.syn.values()) { const k = this._pairCounts[at++]; sum[s.i] += s.w * this.a[s.j] / k; sum[s.j] += s.w * this.a[s.i] / k; }   // a pair's levels share one path (no runaway echo)
++    this.perPair ??= [...this.syn.values()].reduce((m, s) => m.set(`${s.i}|${s.j}`, (m.get(`${s.i}|${s.j}`) ?? 0) + 1), new Map());
++    for (const s of this.syn.values()) { const k = this.perPair.get(`${s.i}|${s.j}`); sum[s.i] += s.w * this.a[s.j] / k; sum[s.j] += s.w * this.a[s.i] / k; }   // a pair's levels share one path (no runaway echo)
+     this.a = this.a.map((_, i) => Math.tanh(ext(i) + sum[i]));
+     for (const s of this.syn.values()) s.w = Math.min(1, Math.max(0, s.w + this.rate * this.a[s.i] * this.a[s.j] - this.decay * s.w));   // bounded: a bond cannot grow without limit
+     return this.a;

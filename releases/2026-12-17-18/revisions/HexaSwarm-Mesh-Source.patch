@@ -1,0 +1,28 @@
+--- a/emergent_net.js
++++ b/emergent_net.js
+@@ -40,23 +40,8 @@
+   /** one tick: inputs (array or {index: value}) drive activity; activity spreads along synapses; co-activity strengthens them */
+   step(input = {}) {
+     const ext = i => (Array.isArray(input) ? input[i] : input[i]) ?? 0, sum = this.a.map(() => 0);
+-    // Synapses are inserted in pair order by the constructor. Store compact counts
+-    // once, avoiding a string allocation and hash lookup for every synapse per tick.
+-    if (!this._pairCounts) {
+-      const counts = new Uint8Array(this.syn.size);
+-      let first = 0, at = 0, i = -1, j = -1;
+-      for (const s of this.syn.values()) {
+-        if (s.i !== i || s.j !== j) {
+-          counts.fill(at - first, first, at);
+-          first = at; i = s.i; j = s.j;
+-        }
+-        at++;
+-      }
+-      counts.fill(at - first, first, at);
+-      this._pairCounts = counts;
+-    }
+-    let at = 0;
+-    for (const s of this.syn.values()) { const k = this._pairCounts[at++]; sum[s.i] += s.w * this.a[s.j] / k; sum[s.j] += s.w * this.a[s.i] / k; }   // a pair's levels share one path (no runaway echo)
++    this.perPair ??= [...this.syn.values()].reduce((m, s) => m.set(`${s.i}|${s.j}`, (m.get(`${s.i}|${s.j}`) ?? 0) + 1), new Map());
++    for (const s of this.syn.values()) { const k = this.perPair.get(`${s.i}|${s.j}`); sum[s.i] += s.w * this.a[s.j] / k; sum[s.j] += s.w * this.a[s.i] / k; }   // a pair's levels share one path (no runaway echo)
+     this.a = this.a.map((_, i) => Math.tanh(ext(i) + sum[i]));
+     for (const s of this.syn.values()) s.w = Math.min(1, Math.max(0, s.w + this.rate * this.a[s.i] * this.a[s.j] - this.decay * s.w));   // bounded: a bond cannot grow without limit
+     return this.a;

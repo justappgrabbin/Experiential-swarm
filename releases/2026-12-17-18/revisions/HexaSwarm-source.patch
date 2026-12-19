@@ -1,0 +1,116 @@
+--- a/calculator.js
++++ b/calculator.js
+@@ -85,25 +85,3 @@
+ // Read an existing register as one proposed 4×4×4 coordinate. No new gate numbers.
+ export const primitive=m=>({field:DIM_NAMES[check(m)>>4],rung:(m>>2)&3,item:m&3})
+ export const fromPrimitive=({field,rung,item})=>16*check(DIM_NAMES.indexOf(field),3)+4*check(rung,3)+check(item,3)
+-
+-// Experimental recursive observation. Each inner field operates on the outer
+-// field's incident edges. Keep occurrence indices even when gates coincide.
+-export function inside(state,path,near=[],origin=state.dimension){
+- if(!DIM_NAMES.slice(0,4).includes(origin))throw Error('four-field origin required')
+- const all=[mask(state.gate),...near.map(x=>check(x))]
+- let ids=all.map((_,i)=>i),lead=origin
+- const trace=[]
+- for(const d of path){
+-  if(!DIM_NAMES.includes(d))throw Error('unknown field')
+-  if(d!=='Space')lead=d
+-  const local=ids.map(i=>all[i])
+-  const read=field=>relationsIn(field,local,lead).filter(e=>!e.from||!e.to)
+-   .map(e=>({...e,field,from:ids[e.from],to:ids[e.to]}))
+-  const edges=d==='Space'?ORDER_BY_LEADER[lead].flatMap(read):read(d)
+-  const active=new Set([0])
+-  for(const e of edges){active.add(e.from);active.add(e.to)}
+-  ids=ids.filter(i=>active.has(i))
+-  trace.push({d,lead,ids,edges,layout:arrange(state,d),activation:[state.line,state.color,state.tone,state.base]})
+- }
+- return trace
+-}
+--- a/child.js
++++ b/child.js
+@@ -15,7 +15,7 @@
+   const { steps, genome } = planChild({ request, extra, shelf: books.map(b => ({ field: b.field, title: b.title ?? b.name })),
+     functions: FA.list ?? [], does: fx.does ?? {}, units: S.units.filter(u => !u.broken), forms });
+   const pack = { genome, look: lookCSS(genome.look),
+-    inherit: { "hex.capabilities.1": get("hex.capabilities.1"), "synthia-faces": fx, "synthia-klein": K.export(), "synthia-cultures": KL.exportCultures(S), "synthia-needs": N.export(),
++    inherit: { "synthia-faces": fx, "synthia-klein": K.export(), "synthia-cultures": KL.exportCultures(S), "synthia-needs": N.export(),
+       "synthia-library": LIB, "synthia-formations": get("synthia-formations"), "synthia-corpus": get("synthia-corpus"), "synthia-places": get("synthia-places") } };
+   let n = 1; while (localStorage.getItem("synthia-child:" + n)) n++;
+   localStorage.setItem("synthia-child:" + n, JSON.stringify(pack));
+--- a/emergent_net.js
++++ b/emergent_net.js
+@@ -40,23 +40,8 @@
+   /** one tick: inputs (array or {index: value}) drive activity; activity spreads along synapses; co-activity strengthens them */
+   step(input = {}) {
+     const ext = i => (Array.isArray(input) ? input[i] : input[i]) ?? 0, sum = this.a.map(() => 0);
+-    // Synapses are inserted in pair order by the constructor. Store compact counts
+-    // once, avoiding a string allocation and hash lookup for every synapse per tick.
+-    if (!this._pairCounts) {
+-      const counts = new Uint8Array(this.syn.size);
+-      let first = 0, at = 0, i = -1, j = -1;
+-      for (const s of this.syn.values()) {
+-        if (s.i !== i || s.j !== j) {
+-          counts.fill(at - first, first, at);
+-          first = at; i = s.i; j = s.j;
+-        }
+-        at++;
+-      }
+-      counts.fill(at - first, first, at);
+-      this._pairCounts = counts;
+-    }
+-    let at = 0;
+-    for (const s of this.syn.values()) { const k = this._pairCounts[at++]; sum[s.i] += s.w * this.a[s.j] / k; sum[s.j] += s.w * this.a[s.i] / k; }   // a pair's levels share one path (no runaway echo)
++    this.perPair ??= [...this.syn.values()].reduce((m, s) => m.set(`${s.i}|${s.j}`, (m.get(`${s.i}|${s.j}`) ?? 0) + 1), new Map());
++    for (const s of this.syn.values()) { const k = this.perPair.get(`${s.i}|${s.j}`); sum[s.i] += s.w * this.a[s.j] / k; sum[s.j] += s.w * this.a[s.i] / k; }   // a pair's levels share one path (no runaway echo)
+     this.a = this.a.map((_, i) => Math.tanh(ext(i) + sum[i]));
+     for (const s of this.syn.values()) s.w = Math.min(1, Math.max(0, s.w + this.rate * this.a[s.i] * this.a[s.j] - this.decay * s.w));   // bounded: a bond cannot grow without limit
+     return this.a;
+--- a/native-panel.js
++++ b/native-panel.js
+@@ -64,7 +64,7 @@
+     if(!e)m.occupied={...m.occupied,state:r.state,context:r.context}
+    }else e=C.encounter(m,neighbors.map(peer=>({peer,direct:true,offer:offers.get(peer.owner),accept:promises.get(u.id).accept})),options)
+    if(e?.ref){
+-    apply(u,m);hits++;pick=m;window.nativeHex?.onComplete?.(m)
++    apply(u,m);hits++;pick=m
+     try{localStorage.setItem(m.owner,m.save())}catch{say('Storage full. New history is in memory only.')}
+    }
+   }
+@@ -119,5 +119,5 @@
+   }catch(err){say(err.message)}
+  }
+  requestAnimationFrame(draw)
+- return window.nativeHex={mode,advance,mem,current:()=>focused,stats:()=>({frames,cost,clock,time:audio?.currentTime}),show}
++ return window.nativeHex={mode,advance,mem,stats:()=>({frames,cost,clock,time:audio?.currentTime}),show}
+ }
+--- a/trace.js
++++ b/trace.js
+@@ -9,14 +9,6 @@
+  const {self,peer}=event
+  if(self.owner===peer.owner||!peer.ref||!self.ref||self.ref!==ctx.head||
+     self.gate!==kingWenFromMask(ctx.history.at(-1)))return fail('identity or stale source')
+- const origin=rule==='origin'
+- if(origin){
+-  if(peer.via){
+-   if(!Number.isInteger(peer.previous)||peer.previous<1||peer.previous>64||peer.via===peer.ref)return fail('missing earlier gate')
+-   rule='delta'
+-  }else if(self.ref===self.owner+'/0'&&peer.ref===peer.owner+'/0'&&peer.previous==null)rule='endpoint'
+-  else return fail('waiting for recorded change')
+- }
+  if(!['endpoint','channel','delta'].includes(rule))return fail('unknown rule')
+  if(!Number.isInteger(peer.gate)||peer.gate<1||peer.gate>64||peer.address?.split('.')[2]!==String(peer.gate))return fail('invalid observation')
+  if(rule==='delta'&&!peer.via)return fail('previous endpoint unobserved')
+@@ -26,10 +18,10 @@
+   (rule==='delta' ? Boolean(peer.previous&&peer.via)&&(mask(peer.previous)^mask(peer.gate))===(mask(self.gate)^mask(c.gate))
+    : c.gate===peer.gate||rule==='channel'&&PARTNERS[peer.gate]?.has(c.gate))).map(c=>c.kind+'@'+c.gate)
+  const use=keys.filter((_,i)=>event.accept.includes(candidates[i].kind))
+- const r=bind({from:peer.owner,to:self.owner,type:'EXPRESSES',body:offered,sign:'+',needs:origin&&peer.via?[peer.ref,peer.via]:[peer.ref]},
++ const r=bind({from:peer.owner,to:self.owner,type:'EXPRESSES',body:offered,sign:'+',needs:[peer.ref]},
+  {from:self.owner,to:peer.owner,type:'EXPRESSES',body:use,sign:'-',needs:[self.ref,...event.requires||[]]},
+- new Set([self.ref,peer.ref,...(origin&&peer.via?[peer.via]:[]),...event.evidence||[]]))
++ new Set([self.ref,peer.ref,...event.evidence||[]]))
+  if(!r)return fail('no witnessed overlap or dependency missing')
+  if(r.overlap.length!==1)return fail('competing transformations',r.overlap)
+- return {key:r.overlap[0],binding:r,self,peer,rule,...(origin?{policy:'origin'}:{})}
++ return {key:r.overlap[0],binding:r,self,peer,rule}
+ }
