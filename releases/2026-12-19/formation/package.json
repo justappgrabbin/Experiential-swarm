@@ -1,0 +1,25 @@
+{
+  "name": "consciousness-swarm",
+  "version": "3.0.0",
+  "description": "Self-healing distributed swarm formation control with 9-position dimensional consciousness architecture",
+  "main": "swarm.js",
+  "scripts": {
+    "demo": "node swarm.js",
+    "test": "node -e \"const s = require('./swarm.js'); console.log('Module loaded:', Object.keys(s).length, 'exports')\""
+  },
+  "keywords": [
+    "swarm",
+    "formation-control",
+    "image-moments",
+    "self-healing",
+    "distributed-estimation",
+    "consciousness",
+    "multi-objective-optimization",
+    "criticality"
+  ],
+  "author": "Consciousness Swarm Project",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

@@ -1,0 +1,1 @@
+import assert from 'node:assert/strict';import {picture,model} from './lab.mjs';const r=model(picture(4,0),process.argv[2]);console.log('evidence before/after',r.initial,r.final);assert.ok(Math.abs(r.initial-r.final)<1e-9,'evidence must be conserved');

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readBookPassages} from './auto_book.js';
+import {inspectJavaScript} from './source_ast.js';
+import {spatialPrimitives} from './spatial_primitives.js';
+const units=[61,60,61].map((gate,id)=>({id,address:{gate},broken:id===2}));
+readBookPassages({units},[{title:'fixture',text:'wind drives water. water turns wheels.'}]);
+assert.deepEqual(units.map(x=>x.grammar?.read??0),[2,0,0]);
+const parsed=inspectJavaScript("import {x} from './x.js'; export function twice(y){return y+y}");
+assert.deepEqual(parsed.imports,['./x.js']);
+assert.deepEqual(parsed.functions,[{name:'twice',params:['y']}]);
+const advance=spatialPrimitives.find(x=>x.id==='advancePosition3');
+assert.deepEqual(advance.run({position:[0,2,4],velocity:[1,0,-1],seconds:2}),[2,2,2]);
+console.log('PASS Gate 61 passage routing, inactive unit exclusion, JS source inspection and motion');

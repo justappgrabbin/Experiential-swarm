@@ -1,0 +1,8 @@
+import {linksOf} from '../../../source/hexcodec/clarify.mjs';
+import {Recognizer} from '../../../source/hexcodec/gossip_recognize.mjs';
+export const W=32,H=32;
+export function picture(n,shift=0){return Array.from({length:H},(_,y)=>Array.from({length:W},(_,x)=>((Math.floor(x/2)+shift)%16<n?[220,30,30]:[30,30,220])));}
+export const labels=['red minority','blue minority'];
+export const training=[picture(4,2),picture(12,2)];
+export function baseline(pic){let r=new Recognizer();training.forEach((p,i)=>r.learn(p,W,H,labels[i]));return r.recognize(pic,W,H,200).after;}
+export function model(pic,mode='balanced',rounds=200){const {grid}=linksOf(pic,W,H);const h=grid.length,w=grid[0].length;const counts=training.map(p=>linksOf(p,W,H).links);const keys=new Set(counts.flatMap(c=>[...c.keys()]));const totals=counts.map(c=>[...c.values()].reduce((a,b)=>a+b,0));let b=grid.map((row,y)=>row.map((v,x)=>{let mine=[];if(x+1<w)mine.push(v+'|'+row[x+1]+'@right');if(y+1<h)mine.push(v+'|'+grid[y+1][x]+'@below');return mine.reduce((s,k)=>s+Math.log(((counts[0].get(k)||0)+1)/(totals[0]+keys.size))-Math.log(((counts[1].get(k)||0)+1)/(totals[1]+keys.size)),0);}));const initial=b.flat().reduce((a,v)=>a+v,0);const history=[b];for(let t=0;t<rounds;t++){b=b.map((row,y)=>row.map((v,x)=>{let ns=[[y-1,x],[y+1,x],[y,x-1],[y,x+1]].filter(([j,i])=>j>=0&&j<h&&i>=0&&i<w).map(([j,i])=>b[j][i]);return mode==='naive'?(v+ns.reduce((a,z)=>a+z,0))/(ns.length+1):v+0.2*ns.reduce((a,z)=>a+z-v,0);}));if(t%10===9)history.push(b);}return {initial,final:b.flat().reduce((a,v)=>a+v,0),votes:b.flat().filter(v=>v>0).length/(w*h),history};}

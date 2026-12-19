@@ -1,0 +1,13 @@
+Neighborhoods, terrain, and lots
+
+A neighborhood contains terrain, lots, and decorations. A lot carries its own identity, position, size, and orientation. A neighborhood can display a lightweight building representation at a lot's position. Keep the representation separate from the lot's identity so a detailed formation can replace it later.
+
+Terrain is a grid of elevation samples. For each sample, row and column locate the ground point and elevation gives its height. Connect adjacent samples into triangles to form a surface. Keep the coordinate convention explicit when exchanging data. In this example, file row and column need remapping into world coordinates.
+
+Water has an elevation of its own. Compare the terrain elevation to the water elevation to find ground at or below that level. Water and ground may be separate surfaces. Being below the water level alone does not tell you whether a point is connected to a body of water.
+
+A lot's orientation can be stored as one of four quarter turns. Turn the building about its own pivot, then place that pivot at the lot's world position. Keep the lot's size and position available even if its detailed mesh is missing. Check the placement with a point away from the pivot so reversing a turn is visible.
+
+Separate the source record, the world relation, and the visible result. A neighborhood contains a lot. A lot positions a building. A terrain sample places a surface point. These relationships describe what parts mean and what they can do when combined.
+
+This lesson is an original summary of the neighborhood, terrain geometry, and lot description code in SimUnity2. The source demonstrates loading and showing neighborhoods. It does not implement lot gameplay or a general behavior engine.
