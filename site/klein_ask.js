@@ -8,7 +8,30 @@
 import { Review, Probe, labels, samples, words, names, localStore, DIMENSION_OF } from "./klein_review.js";
 import { VOWEL, layersOf } from "./transition.js";
 import { kingWenFromMask } from "./kingwen.js";
-import { readMasks } from "./mask_reader.js";
+import { readMasks, wordMask } from "./mask_reader.js";
+
+// ---- contextual equivalence (Zhou, Quantum Relational Emergence, eq. 2: r ≃ s iff every admissible closing context
+// gives them the same value), in mask terms. A closing context is the sentence with a hole: the masks of every other
+// word, in place. Its value is whether that closed sentence has been met (1) or not (0). An unknown word is asked about as a
+// known word (one way: it stands where the known word stands; never the reverse) when, in EVERY context the unknown has appeared in, the same known word has been met in the hole.
+// My closest understanding (may not be 100% correct): "met" = in the swarm's sample or seen sentences, compared by mask.
+const CTX_KEY = "synthia-klein-contexts";
+const loadCtx = () => { try { return JSON.parse(localStorage.getItem(CTX_KEY) ?? "{}"); } catch { return {}; } };
+const saveCtx = c => { try { localStorage.setItem(CTX_KEY, JSON.stringify(c)); } catch {} };
+const holeOf = (ws, i) => ws.map((w, j) => j === i ? "*" : wordMask(w)).join(",");
+export function equivalents(target, ws, met) {
+  const ctx = loadCtx(), mine = new Set(ctx[target] ?? []);
+  ws.forEach((w, i) => { if (w === target) mine.add(holeOf(ws, i)); });
+  ctx[target] = [...mine]; saveCtx(ctx);
+  let common = null;
+  for (const hole of mine) {
+    const fill = new Set();
+    for (const s of met) { const m = words(s); if (m.length !== hole.split(",").length) continue;
+      m.forEach((w, i) => { if (w !== target && holeOf(m, i) === hole) fill.add(w); }); }
+    common = common === null ? fill : new Set([...common].filter(w => fill.has(w)));
+  }
+  return { contexts: mine.size, same: [...(common ?? [])] };
+}
 
 // ---- the equation of what was said: position and relation, not word meaning ----
 // Each word's W role comes from its POSITION (the clause frames it sits in), known word or not. The role gives the
@@ -87,6 +110,25 @@ export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), o
       (eq.gates.length ? ` → gate ${eq.gates.map(g => g.gate + " " + g.glyph).join(", ")}` : "") : ""; onEquation(eq); };
   if (!target) { const probe = grownProbe(store); showEq(equationOf(probe, ws, null, null, frame)); host.append(eqLine); return null; }
   const probe = grownProbe(store, "me", target), rv = new Review(store, "me", probe);
+  // before asking: is it the same as something already met, in every context it has been in?
+  const met = [...samples, ...loadSeen()], eqv = equivalents(target, ws, met), known = { ...labels, ...learnedRoles(store) };
+  const sameRoles = [...new Set(eqv.same.map(w => known[w]).filter(r => r in names))];
+  if (eqv.same.length && sameRoles.length === 1) {
+    // one way only: the unknown stands where the known word stands; the reverse is never assumed. It still asks.
+    const role = sameRoles[0];
+    showEq(equationOf(probe, ws, target, role, frame), " (if it is as the context suggests)");
+    const q = document.createElement("div"); q.style.cssText = "margin:4px 0;color:#e8e3ff";
+    q.textContent = `In every context I've met “${target}” in (${eqv.contexts}), it stands where “${eqv.same.join("”, “")}” stands. Does it mean ${names[role]} here, the way “${eqv.same[0]}” does?`;
+    const row = document.createElement("div"); row.style.cssText = "display:flex;gap:4px;flex-wrap:wrap;margin-top:4px";
+    const answer = a => { let r; try { r = rv.read(ws.join(" "), target); } catch { return; }
+      const chosen = a === "yes" ? role : a;
+      if (chosen !== "skip") try { rv.teach(r, chosen); } catch (e) { q.textContent = e.message; return; }
+      q.textContent = a === "skip" ? "ok, left it" : a === "no" ? `withdrawn — “${target}” is still open` : `learned: “${target}” → ${names[chosen]} (you confirmed)`;
+      row.remove(); onLearn({ word: target, answer: a, role: a === "no" || a === "skip" ? null : chosen, sentence: text, by: "person", standsWhere: eqv.same }); };
+    for (const a of ["yes", "no", "who", "what", "where", "when", "why", "skip"]) { const b = document.createElement("button"); b.textContent = a; b.onclick = () => answer(a); row.appendChild(b); }
+    host.append(eqLine, q, row);
+    return { status: "ask-context", role, same: eqv.same };
+  }
   let r; try { r = rv.read(ws.join(" "), target); } catch { showEq(equationOf(probe, ws, null, null, frame), ` (“${target}” not placed yet)`); host.append(eqLine); return null; }
   // the equation is read before the meaning is known: the target's role comes from its position alone
   const posRole = r.role ?? r.guess ?? (r.evidence.position[1].length === 1 ? r.evidence.position[1][0] : null);
