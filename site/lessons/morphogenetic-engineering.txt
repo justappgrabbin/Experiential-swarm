@@ -1,0 +1,14 @@
+Swarm Intelligence for Morphogenetic Engineering
+Bruce J. MacLennan and Allen C. McBride · arXiv:1908.08787 · https://arxiv.org/pdf/1908.08787
+
+Paper notes for Gate 61, Inner Truth
+
+A swarm can assemble structures at several scales. Local agents can coordinate to form a part. Parts can then take part in a larger structure. Test behavior at both scales: check how the individual agents move and check what shape their movements produce together.
+
+Fibers in a bundle follow local flocking rules. Fibers in the same bundle can align and move together. Fibers in different bundles should avoid interfering with each other. Check whether a bundle connects its intended regions and avoids crossing other bundles.
+
+A clock and wavefront can produce repeated segments. The clock marks a cycle. The wavefront marks where a segment can stabilize. Combine the timing and local location conditions to form a series of parts. Check the spacing of the resulting segments.
+
+A global specification can describe a field or flow. Local controllers can estimate the quantities they need from nearby agents. The paper discusses smoothed particle hydrodynamics as one route from a global specification to local control. For a study trial, compare a local estimate with the desired collective behavior before retaining a rule.
+
+These are study notes about artificial swarm behavior and structuring. The paper's equations and simulations are separate material to verify before adopting executable behavior.

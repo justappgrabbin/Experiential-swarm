@@ -1,0 +1,21 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>HexaSwarm · Pocket</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5f0e6;background:#111327;font:16px system-ui}main{max-width:460px;margin:auto;padding:22px 19px 48px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}header{letter-spacing:2px;font:bold 13px monospace;color:#b8f1da}button,select,input,.file{background:#262a46;border:1px solid #454968;border-radius:16px;font:inherit;color:inherit;min-height:44px;padding:10px 14px;max-width:100%}button,.file{cursor:pointer}button:active{transform:scale(.97)}#meet{color:#10283a;background:#b2f4d7;font-weight:bold;flex:1}#pet{display:block;width:min(100%,340px);height:auto;margin:auto;cursor:pointer}h1{font-size:26px;margin:0 0 5px;letter-spacing:-.8px}p,small,output{color:#bdbfd8;line-height:1.55;overflow-wrap:anywhere}p{margin:6px 0 14px}details{border-top:1px solid #333756;padding:15px 0}summary{cursor:pointer;color:#ece4fd;font-weight:600}#stats{font:13px monospace;color:#f6c689;margin:18px 0}#msg{display:block;min-height:52px;margin:13px 0;font-size:14px}#mini{position:fixed;bottom:20px;right:20px;padding:0;background:#242743;border-radius:50%;overflow:hidden}#mini canvas{width:80px;display:block}body.small main{display:none}body.small{background:transparent}input,select{width:100%;margin:6px 0}#recipe{width:auto}.file{display:inline-block}#report{white-space:pre-line;display:block;margin-top:12px}#line{height:6px;display:flex;gap:5px;margin:12px 0}#line i{border-radius:10px;flex:1;background:#626486}#line .on{background:#b2f4d7}
+</style>
+<body><main><header>✳ HEXASWARM / POCKET<button id=hide>Fold up</button></header>
+<canvas id=pet width=600 height=510 role=img aria-label="Six orbiting petals show the current hexagram"></canvas>
+<div class=row><h1 id=title>Finding a friend…</h1><select id=recipe aria-label=Movement><option value=flow>Flow</option><option value=grow>Grow</option><option value=pulse>Pulse</option><option value=respond>Respond</option></select></div>
+<div id=line></div><small id=stats></small>
+<p id=where></p>
+<nav><button id=meet>Meet</button><button id=round>25 rounds</button><button id=next>Next Kin</button></nav>
+<output aria-live=polite id=msg>Tap the little Kin to introduce its neighbors.</output>
+<details><summary id=skills>Learned tools</summary><p>Three different witnessed inputs with the same line change can form a reusable tool.</p>
+<select aria-label="Tool" id=tools></select><input id=trial placeholder="Try six bits" aria-label="Tool input"><output id=result></output>
+<p><button id=share>Export tools</button></p></details>
+<details><summary>Profile &amp; motion</summary><p>Petals follow the gate. A six-field profile changes their size. Tap a mode to change how they move.</p>
+<label>Field samples<select id=preset><option value="manual">Custom</option><option value="portal">CynthiaOS · 5 bodies</option><option value="lab">Field Lab · 6 fields</option></select></label><small id=sourceNote>Illustrative values only. No personal assessment.</small><div id=sliders></div><button id=saveProfile>Export profile</button><button id=saveRecipe>Export motion</button></details>
+<details><summary>Bring something in</summary><p>Open a field profile, a v17 recipe, a chart with lons, a journey, or a tools archive. Source files are read as text for relationship clues.</p>
+<label class=file>Choose file<input style="display:none" type=file id=file></label> <button id=save>Save journey</button><output id=report></output></details>
+</main><button hidden id=mini aria-label="Unfold HexaSwarm"><canvas id=icon width=160 height=160></canvas></button>
+<script type=importmap>IMPORTS</script><script type=module>import 'hx/pocket-ui.js'</script></body></html>

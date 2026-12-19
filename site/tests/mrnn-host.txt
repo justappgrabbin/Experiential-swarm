@@ -1,0 +1,38 @@
+class PureMemorySubstrate {
+  constructor(){this.registeredOperators=new Map();this.appTrayElement=document.getElementById('appTray')||this.createAppTray()}
+  createAppTray(){
+    let tray=document.querySelector('.app-tray');
+    if(!tray){tray=document.createElement('div');tray.className='app-tray';tray.id='appTray';document.getElementById("bench-view-content").appendChild(tray)}
+    return tray;
+  }
+  async computeAndMount(operatorId,name,rawCode){
+    showToast(`Transducing operational DNA for ${name}...`);
+    try{
+      const operationalModule=new Function('context',`try { ${rawCode}; return typeof runtimeOperator !== 'undefined' ? runtimeOperator : null; } catch(e) { throw new Error("Compilation failed within substrate: " + e.message); }`);
+      const systemContext={toast:(msg)=>showToast(msg),matrixBaseline:window.qianKernel||null,activeEngine:window.synthiaOS||null,synthiaOS:window.synthiaOS||null,mrnn:window.synthiaOS?.mrnn||null,cognitive:window.synthiaOS?.cognitive||null};
+      const compiledOperator=operationalModule(systemContext);
+      if(!compiledOperator)throw new Error("No exposed 'runtimeOperator' object found in file.");
+      const moduleCard=document.createElement('div');
+      moduleCard.className='app-card active-node';
+      const containerId=`dom_target_${operatorId}`;
+      moduleCard.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:8px;"><span style="color:var(--accent);font-size:11px;letter-spacing:1px;">⏃ ${name.toUpperCase()}</span><button class="close-btn" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;">×</button></div><div id="${containerId}" style="min-height:80px;color:var(--fg);font-size:12px;"></div>`;
+      this.appTrayElement.appendChild(moduleCard);
+      const uiTarget=document.getElementById(containerId);
+      if(typeof compiledOperator.init==='function')compiledOperator.init(uiTarget,systemContext);
+      moduleCard.querySelector('.close-btn').addEventListener('click',()=>{if(typeof compiledOperator.destroy==='function')compiledOperator.destroy();moduleCard.remove();this.registeredOperators.delete(operatorId);showToast(`Purged operator: ${name}`)});
+      this.registeredOperators.set(operatorId,compiledOperator);
+      showToast(`Operator initialized seamlessly: ${name}`);
+    }catch(error){console.error(error);showToast(`[Substrate Error] ${error.message}`)}
+  }
+}
+async function routeCodeFile(file, rawContent){
+  const id=`node_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+  if(rawContent.includes("functionalCircuit")){
+    await window.integrationSubstrate.hookIntoNeuralMesh(`circuit_${id}`,file.name,rawContent);
+  } else if(rawContent.includes("runtimeOperator")){
+    await window.memorySubstrate.computeAndMount(`op_${id}`,file.name,rawContent);
+  } else {
+    window.synthiaOS.ingestText(`[File Node Entity Asset Ingest] ${file.name}\n${rawContent.slice(0,2000)}`);
+    showToast(`Ingested ${file.name} as text/book/problem substrate.`);
+  }
+}
