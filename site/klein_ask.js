@@ -19,12 +19,24 @@ import { kingWenFromMask } from "./kingwen.js";
 // a row they are read as one hexagram, bottom first (lines 1-2, 3-4, 5-6, as transition.js reads a gate), which names
 // the gate whose qualities the situation carries.
 const PACK_OF = { Space: "00", Movement: "10", Design: "01", Evolution: "11" };
-export function equationOf(probe, ws, target = null, targetRole = null) {
+// Frame: the dimension the swarm is reading from right now (S.leader, which the swarm sets itself every step from its
+// units; nobody specifies it). Where Being sits depends on the frame (user, Dec 19: "in the chains for Design and
+// Evolution, Being is degree minute second, and that's context dependent on the dimension").
+// My closest understanding (may not be 100% correct): the two 5W keys in the sources are the two frame positions, not a
+// conflict. In the Design and Evolution frames Being is the time placements, so WHEN is Being (Klein files, Colors p.40:
+// where Movement, when Being). In the other frames WHERE is Being (Spacetime key, spec-locked-dimensional-relations.mjs:
+// where Being, when Movement). Who, what and why stay the same in both.
+const BEING_IS_WHEN = new Set(["Design", "Evolution"]);
+export function keyFor(frame) {
+  return BEING_IS_WHEN.has(frame) ? DIMENSION_OF : { ...DIMENSION_OF, where: "Being", when: "Movement" };
+}
+export function equationOf(probe, ws, target = null, targetRole = null, frame = "Design") {
+  const KEY = keyFor(frame);
   const slots = [];
   for (const w of ws) {
     let role = w === target ? targetRole : (probe.lex.label(w, ws).split(":")[0]);
-    if (!(role in DIMENSION_OF)) continue;                       // function words and unplaced words carry no slot
-    const dim = DIMENSION_OF[role].replace(" (derived)", "");
+    if (!(role in KEY)) continue;                                // function words and unplaced words carry no slot
+    const dim = KEY[role].replace(" (derived)", "");
     slots.push({ word: w, role, dim, vowel: VOWEL[dim], pack: PACK_OF[dim] ?? null });
   }
   const run = []; for (const x of slots) if (!run.length || run.at(-1).role !== x.role) run.push(x);   // repeats collapse (frame)
@@ -32,7 +44,7 @@ export function equationOf(probe, ws, target = null, targetRole = null) {
   for (let i = 0; i + 3 <= packs.length; i += 3) { const bits = packs.slice(i, i + 3).join("");
     const mask = [...bits].reduce((m, b, k) => m | (b === "1" ? 1 << k : 0), 0), gate = kingWenFromMask(mask);
     gates.push({ gate, bits, ...layersOf(gate) }); }
-  return { slots: run, roles: run.map(x => x.role).join("·"), vowels: run.map(x => x.vowel).join(""),
+  return { frame, slots: run, roles: run.map(x => x.role).join("·"), vowels: run.map(x => x.vowel).join(""),
     primitives: run.map(x => x.pack ?? "E").join(" "), dimensions: run.map(x => x.dim).join("·"), gates };
 }
 
@@ -54,8 +66,8 @@ export function grownProbe(store, user = "me", target = null) {
   try { return new Probe(lex, ex); } catch { const base = { ...labels }; if (target) delete base[target]; return new Probe(base, samples); }
 }
 
-export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), onEquation = () => {}) {
-  const ws = words(text); if (!ws.length) return null;
+export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), onEquation = () => {}, frameOf = () => "Design") {
+  const frame = frameOf() || "Design", ws = words(text); if (!ws.length) return null;
   const LINK = new Set(["and", "but"]);   // the probe's clause linkers: they join clauses, they are never a slot
   const learned = learnedRoles(store), unknown = ws.filter(w => !LINK.has(w) && !Object.hasOwn(labels, w) && !Object.hasOwn(learned, w));
   const reviewable = ws.filter(w => !LINK.has(w) && Object.hasOwn(learned, w) && !Object.hasOwn(labels, w));
@@ -63,21 +75,21 @@ export function kleinAsk(text, host, onLearn = () => {}, store = localStore(), o
   const target = unknown[0] ?? reviewable[0];
   host.innerHTML = "";
   const eqLine = document.createElement("div"); eqLine.style.cssText = "font-size:12px;color:#a9efda";
-  const showEq = (eq, note = "") => { eqLine.textContent = eq.slots.length ? `equation${note}: ${eq.roles} → ${eq.vowels} → ${eq.primitives}` +
+  const showEq = (eq, note = "") => { eqLine.textContent = eq.slots.length ? `equation${note} (from ${eq.frame}): ${eq.roles} → ${eq.vowels} → ${eq.primitives}` +
       (eq.gates.length ? ` → gate ${eq.gates.map(g => g.gate + " " + g.glyph).join(", ")}` : "") : ""; onEquation(eq); };
-  if (!target) { const probe = grownProbe(store); showEq(equationOf(probe, ws)); host.append(eqLine); return null; }
+  if (!target) { const probe = grownProbe(store); showEq(equationOf(probe, ws, null, null, frame)); host.append(eqLine); return null; }
   const probe = grownProbe(store, "me", target), rv = new Review(store, "me", probe);
-  let r; try { r = rv.read(ws.join(" "), target); } catch { showEq(equationOf(probe, ws), ` (“${target}” not placed yet)`); host.append(eqLine); return null; }
+  let r; try { r = rv.read(ws.join(" "), target); } catch { showEq(equationOf(probe, ws, null, null, frame), ` (“${target}” not placed yet)`); host.append(eqLine); return null; }
   // the equation is read before the meaning is known: the target's role comes from its position alone
   const posRole = r.role ?? r.guess ?? (r.evidence.position[1].length === 1 ? r.evidence.position[1][0] : null);
-  showEq(equationOf(probe, ws, target, posRole), posRole ? "" : ` (“${target}” not placed yet)`);
+  showEq(equationOf(probe, ws, target, posRole, frame), posRole ? "" : ` (“${target}” not placed yet)`);
   const q = document.createElement("div"); q.textContent = r.message; q.style.cssText = "margin:4px 0;color:#e8e3ff";
   const meta = document.createElement("div"); meta.textContent = `similar cases: ${r.support} supported, ${r.counterexamples} contradicted`; meta.style.cssText = "font-size:11px;color:#8a8aa0";
   const row = document.createElement("div"); row.style.cssText = "display:flex;gap:4px;flex-wrap:wrap;margin-top:4px";
   const answer = a => { try { rv.teach(r, a); } catch (e) { meta.textContent = e.message; return; }
     const role = a === "yes" ? (r.role ?? r.guess) : (a in names ? a : null);
     q.textContent = a === "skip" ? "ok, left it" : a === "no" ? `withdrawn — “${target}” is still open` : `learned: “${target}” → ${names[role]}`;
-    meta.textContent = ""; row.remove(); if (role) showEq(equationOf(probe, ws, target, role));
+    meta.textContent = ""; row.remove(); if (role) showEq(equationOf(probe, ws, target, role, frame));
     onLearn({ word: target, answer: a, role, sentence: text }); };
   const opts = (r.guess && !r.counterexamples && r.message.startsWith("I think")) || r.role ? ["yes"] : [];
   for (const a of [...opts, "no", "who", "what", "where", "when", "why", "skip"]) {
