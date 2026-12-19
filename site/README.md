@@ -29,3 +29,9 @@ The Qwen2.5-Coder 0.5B coder in become.js now sits behind a "Coder model" checkb
 Next to the Coder model and Teacher checkboxes are "Download coder" (Qwen2.5-Coder 0.5B Instruct) and "Download teacher" (TinyLlama 1.1B Chat). Nothing downloads until one is pressed. The button uses the same model id, CDN and dtype as the helper, so the files it caches are the ones that helper uses. Progress shows in MB, and when the download finishes that model is switched on. Untick it to turn it off; the files stay cached.
 
 Fix: become.js and placememory.js chose WebGPU whenever `navigator.gpu` existed, which fails on browsers that expose WebGPU without a usable GPU. They now ask for an adapter first and fall back to CPU (WASM) when there isn't one. Tested: the coder downloads and turns on in Chrome with no GPU.
+
+## The equation of what was said (klein_ask.js)
+
+The tell bar asker (triggered by anything sent through the tell bar) now reads the equation of every sentence first, from position and relation rather than word meaning. Each word's who/what/where/when/why role comes from where it sits in the clause frames, even an unknown word. Role → dimension (Klein files: who Space, what Evolution, where Movement, when Being, why Design) → vowel (transition.js: I A E U O) → one of the four primitives (transition.js SI_XIANG 2-bit packs: 00 Space, 10 Movement, 01 Design, 11 Evolution). The equation goes into the swarm's knowing as evidence. It still asks about unknown words. Situate.js (the Situation reader's word field) stays as it is. The two come from different parts of the body.
+
+My closest understanding (may not be 100% correct): Being has no pack, so a "when" word is the carrier, written E with no bits. Three packs in a row are read as one hexagram, bottom first (as transition.js reads a gate), which gives the gate whose qualities the situation carries. Example: "he travels home tomorrow" → who·what·where·when → OAIE → 00 11 10 E → gate 31.

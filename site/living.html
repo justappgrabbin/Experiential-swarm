@@ -666,7 +666,7 @@ const knowing = new Knowing(); window.__knowing = knowing;
   async function tell(text) {
     if (!text.trim()) return;
     // Klein Reflection: a word she cannot place, she asks about (who/what/where/when/why); the answer is kept as experience
-    try { kleinAsk(text, document.getElementById("kleinq"), l => knowing.hold(`word:${l.word}`, l.role ?? false, "evidence", { by: "person", sentence: l.sentence })); } catch (e) { console.warn("klein ask:", e); }
+    try { kleinAsk(text, document.getElementById("kleinq"), l => knowing.hold(`word:${l.word}`, l.role ?? false, "evidence", { by: "person", sentence: l.sentence }), undefined, eq => eq.slots.length && knowing.hold(`equation: ${text}`, { roles: eq.roles, vowels: eq.vowels, primitives: eq.primitives, gates: eq.gates.map(g => g.gate) }, "evidence", { by: "position" })); } catch (e) { console.warn("klein ask:", e); }
     if(tools.has(text.trim()))return tools.open(text.trim());
     // asked about itself: it reads its own standings (metacognition)
     if (/what (do|don'?t) you (not )?know|what can'?t you|what are you (sure|unsure)/i.test(text)) { tellst.textContent = knowing.describe(); return; }
