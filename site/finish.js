@@ -3,7 +3,7 @@
 // the app's own asserts (assert(JSON.stringify(f(...)) === "...")), and lets the UNITS construct each one
 // (morphogenesis.enter over softwareHost) from the toolbox plus abilities learned from repositories plus what it grew
 // before. Only a function that meets every example — and the one held back, when there are 3+ — is handed back.
-import { enter } from "./morphogenesis.js";
+import { enter, enterLive } from "./morphogenesis.js";
 import { softwareHost } from "./hosts.js";
 import { runHost } from "./lifecycle.js";
 import { TOOLBOX, TYPES } from "./toolbox.js";
@@ -52,7 +52,7 @@ export function finishApp(O, files, { abilities = [], grown = [], budget = 4000 
 
 /** Same as finishApp, and abilities adopted from repositories (chamber-only, async) take part in construction through
  *  the chamber (sandbox_bridge.enterWithAbilities): asked there first, answered from those answers while the units build. */
-export async function finishAppWith(O, files, { abilities = [], grown = [], budget = 4000, outside = [], enterWith = null } = {}) {
+export async function finishAppWith(O, files, { abilities = [], grown = [], budget = 4000, outside = [], enterWith = null, onFrame = null } = {}) {
   const report = [];
   for (const need of needsOf(files)) {
     const ex0 = need.examples[0], params = ex0.args.map((v, i) => ({ id: "p" + i, type: typeOf(v) })), outType = typeOf(ex0.out);
@@ -66,7 +66,7 @@ export async function finishAppWith(O, files, { abilities = [], grown = [], budg
     const testOf = list => `import { ${need.name} } from ${JSON.stringify('./' + need.path)};\n` + list.map(e => `assert(JSON.stringify(${call(e.args)}) === ${JSON.stringify(JSON.stringify(e.out))});`).join("\n") + "\n";
     const host = softwareHost({ name: "app:" + need.name, types: TYPES, files: [{ path: "test.js", text: testOf(seen) }], materials: mats, operations: ops,
       requirement: { name: need.name, path: need.path, params: params.map(p => p.id), outType, cases: seen.map(e => ({ args: e.args, out: e.out })) } });
-    let r; try { r = outside.length && enterWith ? await enterWith(O, host, outside, { budget }) : enter(O, host, { budget }); } catch (e) { report.push({ name: need.name, ok: false, why: "construction error: " + e.message }); continue; }
+    let r; try { r = outside.length && enterWith ? await enterWith(O, host, outside, { budget, ...(onFrame ? { onFrame } : {}) }) : onFrame ? await enterLive(O, host, { budget, onFrame }) : enter(O, host, { budget }); } catch (e) { report.push({ name: need.name, ok: false, why: "construction error: " + e.message }); continue; }
     const st = n => r.steps.filter(s => s.step === n).at(-1);
     if (!r.ok) { report.push({ name: need.name, ok: false, why: st("fail")?.reason ?? "not built", steps: r.steps }); continue; }
     const code = host.app.files.find(f => f.path === need.path).text;

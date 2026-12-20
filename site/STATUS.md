@@ -111,3 +111,12 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 
 ## Open (ask the user, don't guess)
 - How far the superimposed life projects before it stops.
+
+## Dec 20 — live building shows itself, and builds text live
+- Units carrying a step during a live build get a ring and their operation's name on the canvas, with lines from the
+  units feeding them, plus "building · round · units carrying" at the top.
+- The finishing path (builds from the app's own asserts/examples) now runs live too (finish.js / sandbox_bridge.js take
+  `onFrame`). The bit-table live builder steps aside when the gap has examples, so text functions like slugify are
+  built live by the units (lower → split → join, 3/3) instead of failing 3 attempts first.
+- Proof: 40/40 node tests (selfhost/selfknow need >120 s), test_live_browser PASS, test_finish_browser PASS,
+  live frames captured on living.html while slugify was built.

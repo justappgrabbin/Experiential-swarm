@@ -5,7 +5,7 @@
 // deep). Every answer comes back from the chamber and is remembered. During construction the outside operation answers
 // only from those chamber answers; anything never asked in the chamber is refused (it throws, and that path is dropped).
 // The descendant module carries the ability's own source, because the grown app needs real code once the swarm leaves.
-import { enter } from "./morphogenesis.js"; import { strip } from "./repo_abilities.js";
+import { enter, enterLive } from "./morphogenesis.js"; import { strip } from "./repo_abilities.js";
 const key = a => JSON.stringify(a);
 function combos(op, pool, cap) { const ps = Object.entries(op.inputs), out = [];
   (function rec(i, cur) { if (out.length >= cap) return; if (i === ps.length) return void out.push({ ...cur });
@@ -32,5 +32,5 @@ export async function enterWithAbilities(O, host, abilities, { depth = 3, cap = 
         if (op.sandboxed) asked++; if (out !== undefined) fresh.push([op.output, out]); } catch { if (op.sandboxed) refused++; } }
     for (const [t, v] of fresh) put(t, v); }
   const real = host.materials; host.materials = () => { const x = real.call(host); return { ...x, primitives: [...x.primitives, ...outside] }; };
-  try { const r = enter(O, host, opt); r.steps.unshift({ step: "chamber", abilities: outside.map(o => o.id), asked, refused }); return r; } finally { host.materials = real; }
+  try { const r = opt.onFrame ? await enterLive(O, host, opt) : enter(O, host, opt); r.steps.unshift({ step: "chamber", abilities: outside.map(o => o.id), asked, refused }); return r; } finally { host.materials = real; }
 }

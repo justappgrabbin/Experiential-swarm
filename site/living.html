@@ -217,7 +217,17 @@ async function rememberNow() {
 const cv = document.getElementById("c"), cx = cv.getContext("2d"), info = document.getElementById("info"), st = document.getElementById("st");
 let running = true, armed = null;
 const px = u => [u.x * cv.width * 0.9 + cv.width * 0.05, u.y * cv.height * 0.9 + cv.height * 0.05];
-function draw() {
+function draw() { draw0(); drawTrial(); }
+// live building: units carrying a step get a ring and their operation's name, with lines from the units feeding them
+function drawTrial() { const k = devicePixelRatio, on = S.units.filter(u => u.trialRole && !u.broken); if (!on.length) return;
+  cx.save(); cx.textBaseline = "bottom"; cx.font = `${11 * k}px system-ui`;
+  for (const u of on) { const [x, y] = px(u); for (const id of u.trialRole.sources ?? []) { const o = S.units[id]; if (!o || o === u) continue; const [x2, y2] = px(o);
+      cx.strokeStyle = "rgba(255,210,90,0.6)"; cx.lineWidth = k; cx.beginPath(); cx.moveTo(x2, y2); cx.lineTo(x, y); cx.stroke(); }
+    cx.strokeStyle = "#ffd25a"; cx.lineWidth = 2 * k; cx.beginPath(); cx.arc(x, y, 7 * k, 0, 2 * Math.PI); cx.stroke();
+    cx.fillStyle = "#ffd25a"; cx.fillText(u.trialRole.op, x + 9 * k, y - 4 * k); }
+  const lv = document.getElementById("life")?.dataset.live; if (lv) { cx.textBaseline = "top"; cx.fillText("building · " + lv, 8 * k, 8 * k); }
+  cx.restore(); }
+function draw0() {
   cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio; cx.clearRect(0, 0, cv.width, cv.height);
   const k = devicePixelRatio, live = S.units.filter(u => !u.broken);
   for (const u of live) for (const e of u.bonds) if (e.a === u.id && e.visible) { const o = S.units[e.b]; if (o.broken) continue;
@@ -561,11 +571,13 @@ const wsay = () => { const el = document.getElementById("wired") ?? document.get
     W.formation && `moving in formation: ${W.formation}`, W.organism && `organism: ${W.organism}`, W.grown.length && `grew itself: ${W.grown.join(", ")}`].filter(Boolean).join("\n"); };
 
 // finish step → growth: what finishing could not build, the organism grows into its own parts (kept in storage, reused next time)
+// the finishing path runs live too: each search round is a frame the page draws (rings and labels on the units carrying a step)
+const finishFrame = async f => { const life = document.getElementById("life"); if (life) life.dataset.live = `round ${f.round} · ${f.carriers.length} units carrying`; await new Promise(r => requestAnimationFrame(() => { draw(); r(); })); };
 async function finishWithGrowth(O, fl) { W.busy = true; try { return await finishGrow(O, fl); } finally { W.busy = false; } }
 async function finishGrow(O, fl) {
   let grown = []; try { grown = grownParts("./grown"); } catch {}
   const abil = window.__selfAbilities ?? [], outside = ABILITIES.map(a => ({ ...a, call: list => chamber().run(`${strip(a.source)}\nreturn ${a.fnName}(...args.list);`, { list }, { timeout: 2000 }).then(r => { if (!r.ok) throw Error(r.error); return r.result; }) }));
-  const fin = await finishAppWith(O, fl, { abilities: abil, grown, outside, enterWith: enterWithAbilities });
+  const fin = await finishAppWith(O, fl, { abilities: abil, grown, outside, enterWith: enterWithAbilities, onFrame: finishFrame });
   const missed = fin.filter(x => !x.ok); if (!missed.length) return fin;
   const want = needsOf(fl); let more = false;
   for (const m of missed) { const w = want.find(x => x.name === m.name); if (!w) continue; const e0 = w.examples[0], ty = v => typeof v === "number" ? "number" : typeof v === "string" ? "text" : null;
@@ -573,7 +585,7 @@ async function finishGrow(O, fl) {
     const ins = { name: w.name, params: e0.args.map((v, i) => ({ id: "p" + i, type: ty(v) })), outType: ty(e0.out), examples: w.examples.map(e => ({ args: Object.fromEntries(e.args.map((v, i) => ["p" + i, v])), out: e.out })) };
     try { const r = growSelf(O, ins, { dir: "./grown", abilities: abil, commit: false, tries: 1 }); if (r.ok) { more = true; W.grown.push(w.name); } } catch (e) { console.warn("grow:", e); } }
   if (!more) return fin; wsay();
-  return finishAppWith(O, fl, { abilities: abil, grown: grownParts("./grown"), outside, enterWith: enterWithAbilities });
+  return finishAppWith(O, fl, { abilities: abil, grown: grownParts("./grown"), outside, enterWith: enterWithAbilities, onFrame: finishFrame });
 }
 import { needsOf, finishAppWith } from "./finish.js";
 import { enterLive } from "./morphogenesis.js";
@@ -608,7 +620,11 @@ import { appHost } from "./hosts.js";
 async function finishLive(fl) {
   fl = fl.filter(f => /\.m?js$/i.test(f.path)); if (!fl.length) return;   // the app the swarm enters = its JavaScript modules; other languages go through the spine
   const life = document.getElementById("life"), host = appHost(fl, { health: files => Number(runHostApp(files).ok) });
-  if (host.check() >= 1) return; const out = []; let frames = 0; out.push(`units able to work: ${O.S.units.filter(u => !u.broken).length} of ${O.S.units.length}`);
+  if (host.check() >= 1) return;
+  // a gap the app's own asserts give examples for is built by the finishing path (live, from those examples); this one is for gaps with no examples
+  const gapName = (() => { try { return host.materials()?.observation?.name; } catch { return null; } })();
+  if (gapName && needsOf(fl).some(n => n.name === gapName && n.examples?.length)) return;
+  const out = []; let frames = 0; out.push(`units able to work: ${O.S.units.filter(u => !u.broken).length} of ${O.S.units.length}`);
   try { let r, attempt = 0;
     // a stalled search is tried again after the swarm has moved: where units sit decides who sees whom and who goes first
     for (attempt = 1; attempt <= 3; attempt++) {
