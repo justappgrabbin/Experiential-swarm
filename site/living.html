@@ -117,7 +117,7 @@ import { lookUp, Corpus } from "./research.js";
 import { repoFiles, harvest, adopt } from "./repo_abilities.js";
 import { Chamber } from "./chamber.js";
 import { pdfText, splitByGate, shelve, shelf, teach } from "./bookshelf.js";
-import { lifecycle, discover, observe } from "./lifecycle.js";
+import { lifecycle, discover, observe, runHost as runHostApp } from "./lifecycle.js";
 const LIB = JSON.parse(localStorage.getItem("synthia-library") || '{"entries":{}}'); window.__LIB = LIB;
 import { parseGLB, sampleSurface, project } from "./glb.js";
 import { cornersOf, warp } from "./warp.js";
@@ -387,6 +387,9 @@ document.getElementById("any").onchange = async e => { let files = [...e.target.
         const e = remember(window.__PM, { files: fl }, { role: fin.some(x => x.ok) ? "finisher" : "explorer", acts: fin.filter(x => x.ok).map(x => "built " + x.name), before, after });
         savePM(); window.__mesh.share("place", e); if (document.getElementById("teachon").checked) { const out = document.getElementById("teachout"); out.textContent = "asking the teacher (first time downloads the model)…";
           ask(window.__PM, { files: fl }, after, __teacher).then(ideas => { out.innerHTML = ideas.length ? "<b>teacher's ideas</b> (tries only; kept if health improves):<br>" + ideas.map(i => `${i.role}: ${i.acts.join(", ")}`).join("<br>") : "this place is familiar, no teacher needed"; }).catch(err => out.textContent = "teacher unavailable: " + err.message); } } catch (err) { console.warn("place memory", err); } }
+    // live morphogenesis (Codex3 v64g): the swarm enters the dropped app, finds the one missing piece by itself
+    // (no asserts needed: health = the app runs), builds it with units moving toward their sources on screen, integrates it, leaves
+    await finishLive(fl);
   }
   files = files.filter(f => /^image\//.test(f.type)); if (!files.length) { e.target.value = ""; return; }
   const ks = await kindsOf(files), job = readJob({ files: ks }, { hasPicture: !!S.image });
@@ -566,6 +569,20 @@ async function finishGrow(O, fl) {
   return finishAppWith(O, fl, { abilities: abil, grown: grownParts("./grown"), outside, enterWith: enterWithAbilities });
 }
 import { needsOf, finishAppWith } from "./finish.js";
+import { enterLive } from "./morphogenesis.js";
+import { appHost } from "./hosts.js";
+async function finishLive(fl) {
+  const life = document.getElementById("life"), host = appHost(fl, { health: files => Number(runHostApp(files).ok) });
+  if (host.check() >= 1) return; const out = []; let frames = 0;
+  try { const r = await enterLive(O, host, { onFrame: async f => { frames++; if (life) life.dataset.live = `round ${f.round} · ${f.carriers.length} units carrying`; await new Promise(res => requestAnimationFrame(res)); } });
+    for (const s of r.steps ?? []) out.push(s.step === "discover" ? `discover: ${s.observation ? "missing " + s.observation.name + " (" + s.observation.arity + " inputs) in " + s.observation.path : JSON.stringify(s.needs)}`
+      : s.step === "construct" ? `construct: ${s.plan ? s.plan.join(" → ") + " by units " + (s.units ?? []).join(", ") : "no healthy formation"} · ${s.executions ?? 0} tries`
+      : s.step === "extract" ? `extract: ${s.checkWithSwarmGone >= 1 ? "app works with the swarm gone" : "app needs the swarm, not kept"}`
+      : s.step === "fail" ? `failed: ${s.reason}` : s.step);
+    const grown = (host.files ?? []).filter(f => !fl.some(o => o.path === f.path && o.text === f.text));
+    if (life) life.innerHTML += "<br><b>live build</b> (" + frames + " frames)<br>" + out.join("<br>") + grown.map(f => `<br><a download="${f.path.split("/").pop()}" href="data:text/javascript,${encodeURIComponent(f.text)}">download ${f.path}</a>`).join("");
+  } catch (e) { if (life) life.innerHTML += "<br><b>live build</b>: " + e.message; }
+}
 
 // words that drop in → grammar (operators read the reader's own colour/tone/base at each step)
 for (const id of ["any", "files"]) document.getElementById(id)?.addEventListener("change", async e => {

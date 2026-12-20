@@ -2,13 +2,13 @@
 // Each offers: materials (typed observations), what its world allows (pure primitives), its own check, how a descendant lives.
 import { World } from "./hostworld.js";
 import { UnitSystem, trial } from "./morph.js";
-import { observe as obsApp, discover as discApp, runHost } from "./lifecycle.js";
+import { observe as obsApp, discover as discApp, runHost, resolve, LIFE } from "./lifecycle.js";
 
 // ---------- a world simulation ----------
-export function worldHost(W, check, { enough = 0.9 } = {}) {
+export function worldHost(W, check, { enough = 0.9, healthOnly = false } = {}) {
   W.checks = [check];
   const ids = Array.from({ length: 24 }, (_, i) => `trial-${i}`);
-  return { name: W.name, kind: "world", enough,
+  return { name: W.name, kind: "world", enough, healthOnly,
     check: () => W.fork().run(120).score(), checkAlone: () => W.fork().run(120).score(),
     materials: () => ({
       types: { edge: x => ["top", "bottom", "left", "right", "anywhere"].includes(x), heading: x => Array.isArray(x) && x.length === 2,
@@ -22,6 +22,7 @@ export function worldHost(W, check, { enough = 0.9 } = {}) {
       primitives: [{ id: "behave", dimension: "Movement", inputs: { appear: "edge", move: "heading", mark: "mode", colour: "colour" }, output: "fit",
         run: ({ appear, move, mark, colour }) => { const b = { appear, move, wander: 0, stopOnContact: 0, leaveColour: mark, colour };
           return { score: +trial(W, b, ids).toFixed(2), behaviour: b }; } }],
+      observation: "world health is below threshold",
       need: "the world's own check is below " + enough, goal: { type: "fit", constraints: [{ path: ["score"], minimum: enough }] } }),
     descend: ({ result, carry }) => ({ label: `${carry.length} unit(s) as one of the world's systems`, standalone: true,
       system: new UnitSystem(result.behaviour, carry.map((c, i) => `${W.name}-descendant-${i}`), { seed: 11 }) }),
@@ -30,11 +31,29 @@ export function worldHost(W, check, { enough = 0.9 } = {}) {
 
 // ---------- an incomplete application ----------
 const IMPL = { xor: "a.map((x,i)=>x^b[i])", equivalence: "a.map((x,i)=>x===b[i]?1:0)", nand: "a.map((x,i)=>(x&&b[i])?0:1)", not: "v.map(x=>x?0:1)" };
-export function appHost(files, { enough = 1 } = {}) {
-  const host = { files: files.map(f => ({ ...f })) }, need = () => discApp(obsApp(host.files))[0];
-  return { name: files.map(f => f.path).join("+"), kind: "app", enough,
-    check: () => runHost(host.files).ok ? 1 : 0, checkAlone: () => runHost(host.files.map(f => ({ path: f.path, text: f.text }))).ok ? 1 : 0,
-    materials: () => { const n = need(), cols = Array.from({ length: n.arity }, (_, k) => n.cases.map(c => c.args[k]));
+export function appHost(files, { enough = 1, health } = {}) {
+  const host = { files: files.map(f => ({ ...f })) };
+  const healthOnly = typeof health === "function";
+  let gap;
+  const need = () => healthOnly ? (gap ??= observeBitGap(host.files)) : discApp(obsApp(host.files))[0];
+  const score = files => healthOnly ? health(files.map(f => ({ ...f }))) : Number(runHost(files).ok);
+
+  return { name: files.map(f => f.path).join("+"), kind: "app", enough, healthOnly,
+    get files() { return host.files; },
+    check: () => score(host.files), checkAlone: () => score(host.files),
+    materials: () => { const n = need(); if (!n) return null;
+      const cols = Array.from({ length: n.arity }, (_, k) => n.cases.map(c => c.args[k]));
+      if (healthOnly) return {
+        observations: cols.map((v, k) => ({ id: "arg" + k, type: "bits", value: v })),
+        primitives: [], observation: { name: n.name, path: n.path, arity: n.arity },
+        goal: { type: "bits", accept: bits => {
+          if (!Array.isArray(bits) || bits.length !== n.cases.length) return false;
+          const code = `export function ${n.name}(...args) {
+            return ${JSON.stringify(bits)}[args.reduce((index, bit) => 2 * index + Number(bit), 0)];
+          }`;
+          return score(withModule(host.files, { path: n.path, code })) >= enough;
+        } }
+      };
       return { observations: cols.map((v, k) => ({ id: "arg" + k, type: "bits", value: v })), primitives: [],
         need: `${n.name} (${n.cases.length} cases)`, goal: { type: "bits", constraints: [{ path: [], equals: n.cases.map(c => c.out) }] }, fn: n }; },
     descend: ({ graph, builder }) => { const n = need(), ins = Array.from({ length: n.arity }, (_, k) => "arg" + k), body = [];
@@ -51,8 +70,40 @@ export function appHost(files, { enough = 1 } = {}) {
       const out = emit(graph, {});
       const code = `// descendant of the swarm: ${graph.steps.map(s => s.primitive).join(" → ")}; standalone\nexport function ${n.name}(${ins.join(", ")}) {\n${body.join("\n")}\n  return ${out}[0];\n}\n`;
       return { label: `${n.path} grown into the app`, standalone: !/swarm|organism/.test(code.split("\n").slice(1).join("\n")), path: n.path, code }; },
-    integrate: d => { const f = host.files.find(x => x.path === d.path); if (f) f.text += "\n" + d.code; else host.files.push({ path: d.path, text: d.code }); },
+    integrate: d => { host.files = withModule(host.files, d); },
     app: host };
+}
+
+function withModule(files, { path, code }) {
+  if (!files.some(f => f.path === path)) return [...files, { path, text: code }];
+  return files.map(f => f.path === path ? { ...f, text: f.text + "\n" + code } : f);
+}
+
+function observeBitGap(files) {
+  const { imports } = obsApp(files);
+  const gaps = new Map();
+  for (const imp of imports) {
+    const path = resolve(imp.in, imp.from);
+    const target = files.find(f => f.path === path);
+    if (!imp.from.startsWith(".") || !/^[A-Za-z_$][\w$]*$/.test(imp.name)
+      || (target && obsApp([target]).defined.has(imp.name))) continue;
+    const key = JSON.stringify([path, imp.name]);
+    const gap = gaps.get(key) ?? { path, name: imp.name, arities: new Set() };
+    const escaped = imp.name.replaceAll("$", "\\$");
+    const caller = files.find(f => f.path === imp.in);
+    for (const call of caller.text.matchAll(new RegExp(`(?<![\\w$])${escaped}\\s*\\(([^()]*)\\)`, "g"))) {
+      gap.arities.add(call[1].trim() ? call[1].split(",").length : 0);
+    }
+    gaps.set(key, gap);
+  }
+  if (gaps.size !== 1) return null;
+  const [gap] = gaps.values();
+  const [arity] = gap.arities;
+  if (gap.arities.size !== 1 || arity < 1 || arity > LIFE.MAX_INPUTS) return null;
+  return { name: gap.name, path: gap.path, arity,
+    cases: Array.from({ length: 2 ** arity }, (_, i) => ({
+      args: Array.from({ length: arity }, (_, bit) => (i >> (arity - bit - 1)) & 1)
+    })) };
 }
 
 // ---------- ANY software environment: observable state, operations it allows, constraints, evaluable requirements ----------

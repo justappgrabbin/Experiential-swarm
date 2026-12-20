@@ -8,7 +8,8 @@
 // larger limits on the SAME substrate (so clusters are shared), memory of which materials a formation used.
 import { PrimitiveSwarm } from "./codex3/synthia-dual-swarm/core/primitive-swarm.js";
 import { installPrimitives } from "./codex3/synthia-dual-swarm/core/primitives.js";
-import { unitsConstruct, runPlan } from "./unitbuild.js";
+import { readPOP } from "./opp.js";
+import { unitsConstruct, constructRounds, runPlan, matchesGoal } from "./unitbuild.js";
 
 /** The organism's builder for morphing: same substrate as O.function, bigger working limits. */
 export function morphBuilder(O) {
@@ -30,12 +31,55 @@ function organize(O, plan, dimOf) {
   return carry;
 }
 
-export function enter(O, host, { budget = 4000 } = {}) {
+const liveRuns = new WeakSet();
+
+export function enter(O, host, options) {
+  if (liveRuns.has(O)) throw new Error("this swarm is already morphing");
+  return cycle(O, host, { ...options, live: false }).next().value;
+}
+
+export async function enterLive(O, host, { onFrame = () => {}, ...options } = {}) {
+  if (liveRuns.has(O)) throw new Error("this swarm is already morphing");
+  liveRuns.add(O);
+  const search = cycle(O, host, { ...options, live: true });
+  const units = new Map(O.S.units.map(u => [u.id, u]));
+  let active = [];
+  try {
+    let state = search.next();
+    for (; !state.done; state = search.next()) {
+      for (const id of active) delete units.get(id).trialRole;
+      const frame = state.value;
+      active = frame.carriers.map(c => c.unit);
+      for (const carrier of frame.carriers) {
+        const unit = units.get(carrier.unit);
+        unit.trialRole = carrier;
+        const sources = carrier.sources.map(id => units.get(id)).filter(source => source && source !== unit);
+        if (unit.target || !sources.length) continue;
+        const dx = sources.reduce((sum, source) => sum + source.x - unit.x, 0) / sources.length;
+        const dy = sources.reduce((sum, source) => sum + source.y - unit.y, 0) / sources.length;
+        unit.x += dx * 0.08;
+        unit.y += dy * 0.08;
+      }
+      await onFrame(frame, O.S);
+    }
+    return state.value;
+  } finally {
+    for (const id of active) delete units.get(id).trialRole;
+    search.return();
+    liveRuns.delete(O);
+  }
+}
+
+function* cycle(O, host, { budget = 4000, live = false } = {}) {
   const B = morphBuilder(O), mem = O.morphMemory, steps = [], say = (step, d = {}) => steps.push({ step, ...d });
   const before = host.check(); say("enter", { host: host.name, kind: host.kind, checkWithout: +before.toFixed(3) });
   if (before >= host.enough) { say("nothing-needed"); return { ok: true, steps }; }
-  const m = host.materials(); say("observe", { materials: m.observations.length, primitives: m.primitives.map(p => p.id) });
-  say("discover", { needs: m.need });
+  const pop = host.healthOnly ? readPOP(O.S.units) : null;
+  if (pop) say("orient", { pop });
+  const m = host.materials();
+  if (!m) { say("fail", { reason: "no supported gap in the observations" }); return { ok: false, steps }; }
+ say("observe", { materials: m.observations.length, primitives: m.primitives.map(p => p.id) });
+  say("discover", host.healthOnly ? { observation: m.observation } : { needs: m.need });
   for (const [t, v] of Object.entries(m.types ?? {})) if (!B.types.has(t)) B.registerType(t, v);
   const dims = new Map(); for (const p of m.primitives) { B.register(p); dims.set(p.id, p.dimension ?? null); }
   // what was learned before comes first: materials a past formation used are offered first (the builder tries in id order)
@@ -48,11 +92,13 @@ export function enter(O, host, { budget = 4000 } = {}) {
   // what can be used HERE: this host's operations, the organism's own primitives, and learned formations built only from those
   const here = new Set([...B.builtin, ...m.primitives.map(p => p.id)]), usable = p => here.has(p.id) || (p.formation && p.formation.plan.every(s => usable(B.registry.get(s.op) ?? { id: s.op })));
   const ops = [...B.registry.values()].filter(usable).map(p => ({ ...p, dimension: dims.get(p.id) ?? p.dimension }));
-  const U = unitsConstruct(O.S, { types: Object.fromEntries([...B.types].map(([k, f]) => [k, f])), observations: obs, primitives: ops, cases });
+  const conditions = { types: Object.fromEntries(B.types), observations: obs, primitives: ops, cases, pop, live };
+  const U = live ? yield* constructRounds(O.S, conditions) : unitsConstruct(O.S, conditions);
   let formation, by;
   if (U.found) { formation = U.formation; by = "units";
     say("construct", { by, recalled: !!U.recalled, simplified: U.simplified ?? 0, rounds: U.rounds, executions: U.executions, toFirst: U.toFirst, plan: formation.plan.map(s => s.op), units: formation.units, rejected: U.log.filter(l => !l.allCases).length }); }
-  else { say("construct", { by: "units", found: false, executions: U.executions, note: "the units did not find it; the builder is asked" });
+  else { say("construct", { by: "units", found: false, executions: U.executions, note: host.healthOnly ? "no formation reached the health threshold" : "the units did not find it; the builder is asked" });
+    if (host.healthOnly) { say("fail", { reason: "no healthy formation found" }); return { ok: false, steps }; }
     B.observe(obs).seek(cases[0].goal); let n = 0; while (B.state.running && n++ < budget) B.step();
     const st = B.state; if (st.status !== "satisfied") { say("fail", { reason: `neither the units nor the builder met the host's requirement (builder ${st.status})` }); return { ok: false, steps }; }
     const g = st.result.cluster ? O.function.core.require(st.result.cluster).state.graph : { steps: [], output: st.result.ref };
@@ -67,7 +113,7 @@ export function enter(O, host, { budget = 4000 } = {}) {
   const opsHere = new Map([...B.registry, ...ops.map(p => [p.id, p])]),   /* the builder may answer with its own clusters, so its registry is included */
     result = runPlan(formation.plan, formation.output, opsHere, (t, x) => B.validate(t, x), cases[0].inputs);
   /* every case is actually run (the builder searches on the first case only, so its answer can fit that one and no other) */
-  const met = cases.filter(c => { try { const out = runPlan(formation.plan, formation.output, opsHere, (t, x) => B.validate(t, x), c.inputs); return c.goal.constraints.every(k => (k.path ?? []).length || JSON.stringify(out) === JSON.stringify(k.equals)); } catch { return false; } }).length;
+  const met = cases.filter(c => { try { const out = runPlan(formation.plan, formation.output, opsHere, (t, x) => B.validate(t, x), c.inputs); return matchesGoal(out, c.goal); } catch { return false; } }).length;
   say("act+evaluate", { result, plan: formation.plan.map(s => s.op), casesMet: met, of: cases.length });
   if (met < cases.length) { say("fail", { reason: `${by === "units" ? "the units'" : "the builder's"} formation met ${met} of ${cases.length} cases; nothing is grown or learned from it` }); return { ok: false, steps }; }
   // LEARN (as a capability): the formation becomes one operation at the next scale, available to units and builder alike

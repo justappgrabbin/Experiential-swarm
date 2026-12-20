@@ -22,6 +22,9 @@ export function matches(value, constraints = []) {
     if (minimum !== undefined && !(typeof f === "number" && f >= minimum)) return false;
     if (maximum !== undefined && !(typeof f === "number" && f <= maximum)) return false; return true; });
 }
+export function matchesGoal(value, goal) {
+  return matches(value, goal.constraints) && (!goal.accept || goal.accept(value));
+}
 // how close a value is to what the host asked for (character-pair overlap of their written forms) — the units build on
 // whatever is closest first. This is the host's requirement acting as a gradient, not a recipe.
 const pairs = s => { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const p = s.slice(i, i + 2); m.set(p, (m.get(p) ?? 0) + 1); } return m; };
@@ -62,9 +65,22 @@ export function runPlan(plan, output, ops, validate, inputs) {
  * The units build. m = { types, observations:[{id,type,value}], primitives:[ops], cases:[{inputs:{id:value}, goal:{type,constraints}}] }.
  * Returns { found, formation:{plan, output, units}, rounds, executions, log }.
  */
-export function unitsConstruct(S, m, { rounds = 150, perUnit = 3, perRound = 3, leader = S.leader } = {}) {
+export function unitsConstruct(S, m, options) {
+  const search = constructRounds(S, m, options);
+  let state = search.next();
+  while (!state.done) state = search.next();
+  return state.value;
+}
+
+export function* constructRounds(S, m, { rounds = 150, perUnit = 3, perRound = 3, leader = S.leader } = {}) {
   const ops = new Map(m.primitives.map(p => [p.id, p])), types = m.types ?? {}, validate = (t, x) => { if (types[t] && !types[t](x)) throw Error("type " + t); };
-  const units = S.units.filter(u => !u.broken), byId = new Map(units.map(u => [u.id, u]));
+  const units = S.units.filter(u => !u.broken);
+  if (m.pop) {
+    // Start with units that can see their peers. Give sparsely represented actions a turn first.
+    units.sort((a, b) => Number(!a.opp?.perception.count) - Number(!b.opp?.perception.count)
+      || (m.pop.position.share[a.opp?.position.as] ?? 1) - (m.pop.position.share[b.opp?.position.as] ?? 1));
+  }
+  const byId = new Map(units.map(u => [u.id, u]));
   if (!units.length) return { found: false, reason: "no units" };
   const case0 = m.cases[0], target = case0.goal.constraints?.find(c => c.equals !== undefined && !(c.path ?? []).length)?.equals, tokens = [], seen = new Set(), tried = new Set(), log = [];
   // the observations enter the swarm: each is held by a unit (spread over the swarm)
@@ -89,11 +105,12 @@ export function unitsConstruct(S, m, { rounds = 150, perUnit = 3, perRound = 3, 
       if (seen.has(sig)) continue; seen.add(sig);
       const tok = { ref: "@" + (fnv(key) >>> 0).toString(16), type: op.output, value, op: op.id, from: Object.entries(b).map(([port, t]) => ({ port, tok: t })), unit: u.id,
         holder: u.id, holders: new Set([u.id]), depth: 1, close: closeness(value, target), recalled: true }; tokens.push(tok); bySig.set(sig, tok);
-      if (tok.type === case0.goal.type && m.cases.every(c => { try { return matches(runPlan(planOf(tok), tok.ref, ops, validate, c.inputs), c.goal.constraints); } catch { return false; } })) {
+      if (tok.type === case0.goal.type && m.cases.every(c => { try { return matchesGoal(runPlan(planOf(tok), tok.ref, ops, validate, c.inputs), c.goal); } catch { return false; } })) {
         winners.push(tok); firstWin = -1; firstExec = executions; log.push({ round: "recall", unit: u.id, op: op.id, allCases: true }); } } }
   if (winners.length) { const res = pick(0); res.recalled = true; return res; }
   for (let r = 0; r < rounds; r++) {
     let progressed = false;
+    const active = m.live ? new Map() : null;
     for (const u of units) {
       const near = [u.id, ...neighbours(u)], pool = tokens.filter(t => near.some(id => t.holders.has(id))).sort((a, b) => (b.close - 0.08 * b.depth) - (a.close - 0.08 * a.depth) || a.depth - b.depth);   /* closest to what the host asked for first, simpler first among close */
       if (!pool.length) continue;
@@ -115,22 +132,24 @@ export function unitsConstruct(S, m, { rounds = 150, perUnit = 3, perRound = 3, 
           const cand = { ref, op: op.id, from, unit: u.id }, candLen = planOf(cand).length;
           /* two ways of making something are the SAME value only if they agree on every case, not just the first (3*4 and 3+4+5 are both 12 once) */
           const sig = op.output + stable(value) + (m.cases.length > 1 ? stable(m.cases.slice(1).map(c => { try { return runPlan(planOf(cand), ref, ops, validate, c.inputs); } catch { return "×"; } })) : "");
-          if (seen.has(sig) && op.output === case0.goal.type && matches(value, case0.goal.constraints)) {   /* a NEW way to a value that answers the first case: it may answer the others where the old way did not */
+          if (seen.has(sig) && op.output === case0.goal.type && matchesGoal(value, case0.goal)) {   /* a NEW way to a value that answers the first case: it may answer the others where the old way did not */
             const alt = { ref, type: op.output, value, op: op.id, from, unit: u.id, holder: u.id, holders: new Set([u.id]), depth, close: 1 }, plan = planOf(alt);
-            const all = m.cases.every(c => { try { return matches(runPlan(plan, ref, ops, validate, c.inputs), c.goal.constraints); } catch { return false; } });
+            const all = m.cases.every(c => { try { return matchesGoal(runPlan(plan, ref, ops, validate, c.inputs), c.goal); } catch { return false; } });
             log.push({ round: r, unit: u.id, op: op.id, candidate: plan.map(s => s.op), allCases: all, anotherWay: true });
             if (all) { winners.push(alt); firstWin ??= r; firstExec ??= executions; } }
           if (seen.has(sig)) { const old = bySig.get(sig);   // same value reached a simpler way: the value keeps its name, its making gets simpler
             if (old && old.op && candLen < planOf(old).length && !planOf(cand).some(st => st.id === old.ref)) { old.op = op.id; old.from = from; old.unit = u.id; old.holders.add(u.id); simplified++;
-              for (const t of tokens) if (t.op && t.type === case0.goal.type && !winners.includes(t) && matches(t.value, case0.goal.constraints)) {   /* what was built on it now reads differently: check those answers again */
+              for (const t of tokens) if (t.op && t.type === case0.goal.type && !winners.includes(t) && matchesGoal(t.value, case0.goal)) {   /* what was built on it now reads differently: check those answers again */
                 const plan = planOf(t); if (!plan.some(st => st.id === old.ref) && t !== old) continue;
-                if (m.cases.every(c => { try { return matches(runPlan(plan, t.ref, ops, validate, c.inputs), c.goal.constraints); } catch { return false; } })) { winners.push(t); firstWin ??= r; firstExec ??= executions; log.push({ round: r, unit: u.id, op: t.op, candidate: plan.map(st => st.op), allCases: true, afterSimplifying: true }); } } }
+                if (m.cases.every(c => { try { return matchesGoal(runPlan(plan, t.ref, ops, validate, c.inputs), c.goal); } catch { return false; } })) { winners.push(t); firstWin ??= r; firstExec ??= executions; log.push({ round: r, unit: u.id, op: t.op, candidate: plan.map(st => st.op), allCases: true, afterSimplifying: true }); } } }
             continue; }
           seen.add(sig);
+          if (active) active.set(u.id, { unit: u.id, op: op.id, dimension: op.dimension ?? u.address.dimension,
+            sources: [...new Set(from.map(input => input.tok.holder))] });
           const tok = { ref, type: op.output, value, op: op.id, from, unit: u.id, holder: u.id, holders: new Set([u.id]), depth, close: closeness(value, target) }; tokens.push(tok); bySig.set(sig, tok); did = progressed = true;
           // EVALUATE against every case, not just the one it was built on
-          if (tok.type === case0.goal.type && matches(value, case0.goal.constraints)) {
-            const plan = planOf(tok); const all = m.cases.every(c => { try { const out = runPlan(plan, tok.ref, ops, validate, c.inputs); return c.goal.type === tok.type && matches(out, c.goal.constraints); } catch { return false; } });
+          if (tok.type === case0.goal.type && matchesGoal(value, case0.goal)) {
+            const plan = planOf(tok); const all = m.cases.every(c => { try { const out = runPlan(plan, tok.ref, ops, validate, c.inputs); return c.goal.type === tok.type && matchesGoal(out, c.goal); } catch { return false; } });
             log.push({ round: r, unit: u.id, op: op.id, candidate: plan.map(s => s.op), allCases: all });
             if (all) { winners.push(tok); firstWin ??= r; firstExec ??= executions; }
             reward(S, byId, plan, -0.3); }
@@ -141,6 +160,7 @@ export function unitsConstruct(S, m, { rounds = 150, perUnit = 3, perRound = 3, 
       if (!did) { const n = (idle.get(u.id) ?? 0) + 1; idle.set(u.id, n);
         if (n % 5 === 0) changeLine(u, pref[0]?.[0], leader); }        // CHANGING LINE: what it is inclined to carry shifts
     }
+    if (active) yield { round: r + 1, executions, carriers: [...active.values()] };
     // SELECTION: once something works, the swarm keeps going two more rounds and keeps the simplest formation that works
     if (winners.length && r - firstWin >= 3) return pick(r + 1);   /* a few more rounds: a simpler way may still turn up */
     // VALUES travel along bonds: what a unit holds reaches the units bonded to it next round (so materials can meet)

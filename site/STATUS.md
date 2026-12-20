@@ -51,7 +51,21 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 4. Twin: Epileptor dynamics inside each unit; four fields as nested masks; fit from activity; 61 recall; collapse.
 5. Picture: full HexCodec so the clusters form the image (no scrapbooking).
 
-## Milestone 1 — findings so far (Dec 19)
+## Milestone 1 — DONE (Dec 19, late)
+- Merged v64g live pieces into the base: lifecycle.js (resolve export, runHost entry), unitbuild.js (matchesGoal,
+  constructRounds generator), morphogenesis.js (enterLive, health-only cycle), hosts.js (health-only appHost: the swarm finds
+  the one missing import itself, no asserts required; + `files` getter). hostworld.js kept as base (base is newer).
+  Originals kept in `backups/pre-live-morphogenesis/` (back button). two_environments.js + test brought in.
+- living.html: every dropped file set now also goes through `finishLive` — the swarm enters, discovers the gap, builds it
+  with units visibly moving toward their sources each frame, integrates, extracts, offers the grown file for download.
+- Proof: 40/40 node tests pass. test_live_browser.mjs drops tests/fixtures/unfinished-app into the real page: missing
+  `indicator` found, built nand → not by units, app works with the swarm gone, no page errors. Browser tests: charts, child,
+  gate, kernel, pop pass; finish_browser and nn_browser fail identically on the pre-change page (finish needs a missing
+  /tmp/app fixture) — pre-existing, not caused by this.
+- Known limit: with no asserts in the dropped app, "healthy" only means "runs"; the app's own tests are what make the
+  filled piece correct. Gaps it handles today: one missing function of bit inputs (up to LIFE.MAX_INPUTS).
+
+## Milestone 1 — findings (kept)
 - live-morphogenesis-v64g (Codex3 branch, Nov 26) vs base: 21 files identical, 5 differ, 2 new (two_environments.js, test).
 - Both sides moved on: the base has newer work v64g lacks (hostworld passages and XNOR world checks, host validations,
   runHost changes); v64g has the live pieces the base lacks: `enterLive` (morphogenesis.js: the search runs as a generator

@@ -28,7 +28,7 @@ export function discover(obs) {
     const imp = obs.imports.find(i => i.name === name); return { name, arity, cases, path: imp ? resolve(imp.in, imp.from) : `${name}.js` }; })
     .filter(n => n.cases.length && n.arity >= 1 && n.arity <= LIFE.MAX_INPUTS);
 }
-const resolve = (from, rel) => { const base = from.split("/").slice(0, -1); for (const p of rel.split("/")) { if (p === "." || !p) continue; if (p === "..") base.pop(); else base.push(p); } return base.join("/"); };
+export const resolve = (from, rel) => { const base = from.split("/").slice(0, -1); for (const p of rel.split("/")) { if (p === "." || !p) continue; if (p === "..") base.pop(); else base.push(p); } return base.join("/"); };
 export const signature = need => need.arity + ":" + need.cases.map(c => c.args.join("") + ">" + c.out).sort().join(",");
 
 // ---------- EXPERIMENT / CONSTRUCT / TEST: arrangements of NAND units, smallest first ----------
@@ -65,7 +65,7 @@ export function cloneModule(name, arity, sol, learned = {}) {
 }
 
 // ---------- INTEGRATE / VERIFY: run the host's own asserts with a small loader (host files only) ----------
-export function runHost(host) {
+export function runHost(host, { entry } = {}) {
   const files = new Map(host.map(f => [f.path, f.text])), cache = new Map(), failures = [];
   const load = path => { if (cache.has(path)) return cache.get(path); const src = files.get(path); if (src === undefined) throw new Error("missing module " + path);
     const exp = {}; cache.set(path, exp); const deps = [];
@@ -76,7 +76,7 @@ export function runHost(host) {
     new Function("__exp", "__load", "assert", pre + "\n" + body + "\n" + names.map(n => `__exp.${n} = ${n};`).join("\n"))(exp, load,
       (ok, ...rest) => { if (!ok) failures.push({ in: path }); });
     return exp; };
-  try { for (const f of host) load(f.path); return { ok: failures.length === 0, failures, error: null }; }
+  try { for (const f of host) load(f.path); return { ok: failures.length === 0, failures, error: null, ...(entry ? { exports: load(entry) } : {}) }; }
   catch (e) { return { ok: false, failures, error: String(e.message ?? e) }; }
 }
 
