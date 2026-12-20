@@ -76,9 +76,28 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
   reports ok on empty input — guarded on the page).
 - Proof: test_run_browser.mjs drops add.py + the unfinished app: add.py builds its own runtime, prints 5; the app's missing
   piece is built and the app works with the swarm gone; no page errors.
-- KNOWN ISSUE (next): on a mixed drop the live build sometimes stops early (86 tries vs ~1040) and reports "no healthy
-  formation" — 2 of 3 runs finish. One intermittent background page error (toLowerCase of undefined) seen once, not
-  reproduced on the original or new page since.
+- KNOWN ISSUE (narrowed, not solved): on the live page the build sometimes halts at exactly 86 tries. Not broken units
+  (68/68 able every time), not the leader, not eating the .py file (all reproduce fine in Node across seeds/ages/leaders).
+  Page-only. Retry-after-moving added (up to 3 attempts, shown on the page): ~50% -> 4/5 pass. One run stalled all 3
+  attempts at 86, so something carries over between attempts — next: dump unit carriers/POP at the stall and diff.
+- Rare page error "toLowerCase of undefined" seen twice, never reproduced on demand (12+ runs). Page now has an error
+  recorder (localStorage "synthia-errors", last 30, with stack) so the next occurrence names its exact line.
+
+## Container + Hover — IN (Dec 20, early)
+- Android plan (user, Dec 20): decentralized. Each phone runs a small Android shell whose foreground service keeps a tiny
+  Linux container on all the time (Alpine minirootfs ~4 MB, downloaded on first run, never baked into the APK; task-sized
+  containers per job). Each phone holds its own state space; the mesh is only connections (at most a tiny rendezvous that
+  introduces phones, holds no state). Phone battery is the owner's responsibility.
+- Hover (SynthAi `hover/character-morph-follow-20261025`, the 5.8 Hover line) = the autonomous runtime that runs in the
+  container: ObservationEngine (gaps/success -> proposals, consent), ScientistLoop, ToolSynthesizer (recurring gaps ->
+  validated, mounted automaton), consent + rollback, deletion guard, Solo task worker. Its tests pass (autonomy governance
+  8/8, twenty-task autonomy, solo shell, task worker, tool factory, live pipelines). Not copied into the app (67 MB).
+- `container/start.mjs` (outside the app): serves site/ and passes /api/* to Hover unchanged, one address, no Hover edits.
+- living.html: when the live build can't fill a gap and the page is opened through the container, the gap goes to Hover's
+  tool factory. Members only: Hover refuses until the member's birth details are configured (it says so on the page).
+- Proof: test_container_browser.mjs (container running, identity configured): impossible gap -> swarm tries 1040 ways,
+  reports none healthy -> Hover builds and mounts its own tool for the need; no page errors. Note: Hover's tool is its own
+  instrument for that need — it does not rewrite the dropped file.
 
 ## Milestone 1 — findings (kept)
 - live-morphogenesis-v64g (Codex3 branch, Nov 26) vs base: 21 files identical, 5 differ, 2 new (two_environments.js, test).

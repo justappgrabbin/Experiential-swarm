@@ -84,6 +84,10 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <button id="shelve">Put on shelf</button><button id="teach">Read the shelf</button></div><div id="shelfout" style="padding:6px 10px;font-size:13px;color:#cde"></div>
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="color:#cfe;font-size:13px">Birth</b><input id="bdate" type="date"><input id="btime" type="time" value="12:00"><input id="bzone" placeholder="time zone e.g. America/Los_Angeles" style="min-width:200px"><button id="bgo">Build from my four charts</button><span id="bstat" style="font-size:12px;color:#cde"></span></div>
 <div style="padding:6px 10px;display:flex;gap:6px;flex-wrap:wrap"><input id="childx" placeholder="extra instructions for the child (optional)" style="flex:1;min-width:180px;background:#11131a;color:#dde;border:1px solid #445;border-radius:6px;padding:6px"><button id="child">Build another me</button></div><div id="childout" style="padding:6px 10px;font-size:13px;color:#cde"></div>
+<script>/* error recorder: every page error is kept with its exact location (last 30) so a rare crash can be fixed, not guessed at */
+(function(){ const save = (msg, stack) => { try { const k = "synthia-errors", l = JSON.parse(localStorage.getItem(k) || "[]"); l.push({ t: new Date().toISOString(), msg: String(msg), stack: String(stack || "").slice(0, 1200) }); localStorage.setItem(k, JSON.stringify(l.slice(-30))); } catch {} };
+  addEventListener("error", e => save(e.message, e.error?.stack || (e.filename + ":" + e.lineno + ":" + e.colno)));
+  addEventListener("unhandledrejection", e => save(e.reason?.message || e.reason, e.reason?.stack)); })();</script>
 <script type="module">
 // Renderer only reads the swarm and passes touches in; the swarm does everything itself.
 import { kleinAsk } from "./klein_ask.js";
@@ -573,6 +577,17 @@ async function finishGrow(O, fl) {
 }
 import { needsOf, finishAppWith } from "./finish.js";
 import { enterLive } from "./morphogenesis.js";
+// container bridge: when the page is served by the container (container/start.mjs), Hover's autonomous runtime answers on /api
+const CONTAINER = { up: false, identity: false };
+fetch("/api/status").then(r => r.ok ? r.json() : null).then(j => { if (j?.ok) { CONTAINER.up = true; CONTAINER.identity = !!j.identity?.configured; } }).catch(() => {});
+async function askContainer(gap) {
+  if (!CONTAINER.up) return null;
+  const r = await fetch("/api/solo/tool-factory", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ operation: "synthesize", purpose: gap.purpose, dimension: gap.dimension ?? "Design", level: gap.level ?? 7 }) });
+  const j = await r.json().catch(() => ({}));
+  if (j.code === "BIRTH_CONFIGURATION_REQUIRED") return { ok: false, why: "the container needs this member's birth details before it builds for them" };
+  const out = j.execution?.output; return out?.status === "mounted" ? { ok: true, tool: out.tool?.id, worker: j.execution.workerId } : { ok: false, why: j.error ?? j.code ?? "not built" };
+}
 import { UniversalExecutionBridge } from "./engines/unified-execution-spine/src/pure-synthia/integration/universal-execution-bridge.js";
 const SPINE = new UniversalExecutionBridge();
 async function runWithSpine(fl) {
@@ -593,13 +608,22 @@ import { appHost } from "./hosts.js";
 async function finishLive(fl) {
   fl = fl.filter(f => /\.m?js$/i.test(f.path)); if (!fl.length) return;   // the app the swarm enters = its JavaScript modules; other languages go through the spine
   const life = document.getElementById("life"), host = appHost(fl, { health: files => Number(runHostApp(files).ok) });
-  if (host.check() >= 1) return; const out = []; let frames = 0;
-  try { const r = await enterLive(O, host, { onFrame: async f => { frames++; if (life) life.dataset.live = `round ${f.round} · ${f.carriers.length} units carrying`; await new Promise(res => requestAnimationFrame(res)); } });
+  if (host.check() >= 1) return; const out = []; let frames = 0; out.push(`units able to work: ${O.S.units.filter(u => !u.broken).length} of ${O.S.units.length}`);
+  try { let r, attempt = 0;
+    // a stalled search is tried again after the swarm has moved: where units sit decides who sees whom and who goes first
+    for (attempt = 1; attempt <= 3; attempt++) {
+      r = await enterLive(O, host, { onFrame: async f => { frames++; if (life) life.dataset.live = `attempt ${attempt} · round ${f.round} · ${f.carriers.length} units carrying`; await new Promise(res => requestAnimationFrame(res)); } });
+      if (!(r.steps ?? []).some(st => st.step === "fail") || !(r.steps ?? []).some(st => st.step === "discover" && st.observation)) break;
+      if (attempt < 3) await new Promise(res => setTimeout(res, 1500)); }
+    out.push(attempt > 1 && attempt <= 3 ? `attempts: ${attempt} (stalled, moved, tried again)` : attempt > 3 ? "attempts: 3, none reached a healthy formation" : "attempts: 1");
     for (const s of r.steps ?? []) out.push(s.step === "discover" ? `discover: ${s.observation ? "missing " + s.observation.name + " (" + s.observation.arity + " inputs) in " + s.observation.path : JSON.stringify(s.needs)}`
       : s.step === "construct" ? `construct: ${s.plan ? s.plan.join(" → ") + " by units " + (s.units ?? []).join(", ") : "no healthy formation"} · ${s.executions ?? 0} tries`
       : s.step === "extract" ? `extract: ${s.checkWithSwarmGone >= 1 ? "app works with the swarm gone" : "app needs the swarm, not kept"}`
       : s.step === "fail" ? `failed: ${s.reason}` : s.step);
     const grown = (host.files ?? []).filter(f => !fl.some(o => o.path === f.path && o.text === f.text));
+    const failed = (r.steps ?? []).find(st => st.step === "fail"), seen = (r.steps ?? []).find(st => st.step === "discover");
+    if (failed && seen?.observation) { const c = await askContainer({ purpose: `${seen.observation.name} for ${seen.observation.path}` });
+      out.push(c ? (c.ok ? `container: Hover built and mounted its own tool ${c.tool} for this need (${c.worker})` : `container: ${c.why}`) : "container: not connected (open the app through the container to hand gaps to Hover)"); }
     if (life) life.innerHTML += "<br><b>live build</b> (" + frames + " frames)<br>" + out.join("<br>") + grown.map(f => `<br><a download="${f.path.split("/").pop()}" href="data:text/javascript,${encodeURIComponent(f.text)}">download ${f.path}</a>`).join("");
   } catch (e) { if (life) life.innerHTML += "<br><b>live build</b>: " + e.message; }
 }
