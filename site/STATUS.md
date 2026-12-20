@@ -120,3 +120,15 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
   built live by the units (lower → split → join, 3/3) instead of failing 3 attempts first.
 - Proof: 40/40 node tests (selfhost/selfknow need >120 s), test_live_browser PASS, test_finish_browser PASS,
   live frames captured on living.html while slugify was built.
+
+## Dec 20 — the electro-meshnetic field (meshes) is in the body
+- swarm-core.mjs + swarm-core.test.mjs: SYNTH_AI_PARTICLE_SWARM_REFERENCE (Drive, Oct 25) copied in UNCHANGED (Kolar Eq.4,
+  four modulators, persistent edges, expiring warm tokens, seeded — no Math.random). Its own test passes here.
+- mesh_field.js (new): which links exist comes from emergent_net.js channelsBetween (gate channels from bhantugh_rules,
+  line/color/tone harmony, base equal-or-mirror) between people and cells (clubs/pods). A transit loads links touching a
+  lit gate; tick lets them expire into dormancy; the mesh itself is never consumed; use() learns via Eq.4.
+- Closest understanding (labelled in the file): dissonance = line/color/tone one step apart (not base) blocks loading
+  while lit; transit wakes a link when it lights either end's gate; kernel = gate's hexagram mask; channel = consent.
+- test_mesh_field.mjs: PASS (34-20, 10-34, 57 club cell; dissonant pair blocked; dormancy; reload on a new transit).
+- Not yet on the page: there are no people/charts in living.html for it to read. It's reachable by import; the first consumer
+  is the twin / Simlish members.
