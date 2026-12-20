@@ -1,0 +1,3 @@
+v24.24.0
+PASS lock, static dependencies, AST checks and four negative controls
+PASS 3 schemas, OPEN fences, K4, 16 functions, 24576 binary cases on 4096 operand pairs, 64/64 masks and ring vs local outputs, replay + tamper, Sobel, 46 probesets, 44 reduction records

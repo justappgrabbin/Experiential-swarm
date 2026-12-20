@@ -1,0 +1,7 @@
+revision: formation layer added 2026-12-20T21:42:35Z
+v22.23.5
+PASS lock, static dependencies, AST checks and four negative controls
+PASS 3 schemas, OPEN fences, K4, 16 functions, 24576 binary cases on 4096 operand pairs, 64/64 masks and ring vs local outputs, replay + tamper, Sobel, 46 probesets, 44 reduction records
+PASS formation §20: one relationship change → picture AND sound change together, unit by unit; stable ids (two units on mask 13); frozen projections; restore; each program step distinguishable; replay
+57b32b19417a54db9bc5be4d44f75ac02d029c233d6816c09b1d4f75c43c1829  src/02_formation/formation.mjs
+c408687e9238232f85bdc97e60738ff4a1855878f79fdb718a91edf2b55b0ecf  tests/formation.mjs

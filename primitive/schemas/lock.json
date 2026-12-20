@@ -1,0 +1,106 @@
+{
+  "evidence/reductions.json": {
+    "rank": 1,
+    "sha256": "0a43d70820aa166da9cc4d33b9b9eee61f3bcbe6b18ca944295d7dd7eb4d3826"
+  },
+  "evidence/replay.json": {
+    "rank": 1,
+    "sha256": "487f8603dfc70e181c5ebde3b2130e0d33459b0c4aa005bf0af4e1fefeea17c2"
+  },
+  "node_modules/acorn/dist/acorn.mjs": {
+    "rank": 1,
+    "sha256": "76254fc76529713b4dfd2532972d17a991ffd9aafeebb1f977445b5506b9fb0b"
+  },
+  "node_modules/acorn/package.json": {
+    "rank": 1,
+    "sha256": "0500619c232f85fb272bc53864e74c983e1091c4a85f52625f8259b0888cce93"
+  },
+  "node_modules/acorn-walk/dist/walk.mjs": {
+    "rank": 1,
+    "sha256": "24bc7ea73dcc319360090f4849746b7493bf234f951ea99ae0b89105981b1b42"
+  },
+  "node_modules/acorn-walk/package.json": {
+    "rank": 1,
+    "sha256": "789711e6235a73b8ae2fca85d857ca7ec7acabff20798e94a0706f53c2efed5e"
+  },
+  "schemas/fields.json": {
+    "rank": 1,
+    "sha256": "4384b33fde19311888bde810389cf491aad7661d50cd32349567feac45f038c6"
+  },
+  "src/01_core/bantu-spacetime-rules.js": {
+    "rank": 1,
+    "sha256": "ee9be5d7ef8af55aa9367f014318ff1d63ce4f1891d022539b327926dc3f9534"
+  },
+  "src/01_core/black-book-lexicon.js": {
+    "rank": 1,
+    "sha256": "cfe00fb969684b505a15805fe6368a955872aa76a5793b19df79cbe4fd091959"
+  },
+  "src/01_core/core.mjs": {
+    "rank": 3,
+    "sha256": "264d4c2c5c960610afce819e296b34281b5a79c329b4aa776da3de6291f3458d"
+  },
+  "src/01_core/hexcodec.mjs": {
+    "rank": 1,
+    "sha256": "7b3b1254459d1d017b948c2ec55dae91f99f7b264423881dce2c44cd9d24c38e"
+  },
+  "src/01_core/hextemporal.mjs": {
+    "rank": 1,
+    "sha256": "3e1775bba5bd25518fa57eb37f1528eb37e8aecec334d305ed0118f86bb628dd"
+  },
+  "src/01_core/hexternary.mjs": {
+    "rank": 1,
+    "sha256": "b6dacd2c6c45873a99e21f41c810fdf411aa12266b9fd992324da635bf29b382"
+  },
+  "src/01_core/mesh.mjs": {
+    "rank": 1,
+    "sha256": "14e4bc3122dfb37ab61c6cc54deb9ff6f4e173d9a52fa1fda414a89d7bd96aa8"
+  },
+  "src/01_core/native/hexagram.js": {
+    "rank": 2,
+    "sha256": "5bb0d41cc60d4a7c47dd4aea8cb6878caa5015083bf222b503a73a3fe5ec4118"
+  },
+  "src/01_core/native/kingwen.js": {
+    "rank": 1,
+    "sha256": "cefbc3aa01b2aca219292a5cae975113d1d486e1203be2f6998528c6a280a0e4"
+  },
+  "src/01_core/native/klein4.js": {
+    "rank": 1,
+    "sha256": "ef38c726f8c03e7554ed397069152bd93f4f4beb685db144fd86f596723bcaeb"
+  },
+  "src/01_core/policy.mjs": {
+    "rank": 2,
+    "sha256": "90800f3319696f8eee2d3c8e2813b73da354274f878f8d66602ab9d75910b881"
+  },
+  "src/01_core/primitives.mjs": {
+    "rank": 3,
+    "sha256": "619fa55da9f91458ee8ca6c01c80a07ec880d619c09dce32cb3cccba05c4edbb"
+  },
+  "src/01_core/sobel.js": {
+    "rank": 1,
+    "sha256": "ed1541b5f31eb00fc35dc7634905384d3fd6b94a5e57cb36334fbeeaf156e2d5"
+  },
+  "src/01_core/vendor_klein/diseminer-engine.fixed.js": {
+    "rank": 2,
+    "sha256": "51fcf960a5d31d5e1370cca26a5be35d8a1d5a8eb2085dc771ec4224e9cb6192"
+  },
+  "src/01_core/vendor_klein/diseminer-engine.js": {
+    "rank": 1,
+    "sha256": "36832a504e4d2dcf614f25e75d18d9df2ed9fd1b285c120924c21388e1d0735f"
+  },
+  "src/01_core/vendor_synthia/klein-computer/klein_ato.js": {
+    "rank": 1,
+    "sha256": "63bbf8ac4af36d76819e77fc9b32adcf90683dbd3044007eb2c9f6237b423070"
+  },
+  "src/01_core/vendor_synthia/lifecycle.js": {
+    "rank": 1,
+    "sha256": "f9cc65359f54e5f821dce425d8a08691e53485e8d5e5f1bfb43145df4f8d3b68"
+  },
+  "src/01_core/vendor_synthia/reading.js": {
+    "rank": 1,
+    "sha256": "b641fbe84e9c28c593566ea6c4e4020588822c68a94c7b2d6ac1422653e66730"
+  },
+  "tests/example.json": {
+    "rank": 1,
+    "sha256": "820d44b42e28ac37c834d69f89f3d14a031ffcea5d97e19f1c24389a5d40d26c"
+  }
+}

@@ -1,0 +1,1 @@
+{"type": "module", "private": true, "scripts": {"test": "node tools/guard.mjs && node tests/contracts.mjs && node tests/formation.mjs"}}
