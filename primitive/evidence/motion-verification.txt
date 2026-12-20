@@ -1,0 +1,10 @@
+revision: motion layer added 2026-12-20T22:11:57Z
+v22.23.5
+PASS lock, static dependencies, AST checks and four negative controls
+PASS 3 schemas, OPEN fences, K4, 16 functions, 24576 binary cases on 4096 operand pairs, 64/64 masks and ring vs local outputs, replay + tamper, Sobel, 46 probesets, 44 reduction records
+PASS formation §20: one relationship change → picture AND sound change together, unit by unit; stable ids (two units on mask 13); frozen projections; restore; each program step distinguishable; replay
+PASS motion §16: static scene 0 flicker over 9 frames; moving scene settles into its period-2 cycle after its measured 2-step lead-in; ids carried through every frame and tone; duration 2.25 s; every tone inside its frame; holds and steps in recorded order; replay identical; mid-run relationship change carried through picture and sound
+e9e6b74d09bad716cfbc31bb13bad3188557e7c9ef288311f4b094044e46c632  src/02_formation/formation.mjs
+08d9f463f7f2a985f15c16e322dae5b892d083ac9157ff95921c2292ec1bc817  src/03_motion/motion.mjs
+c408687e9238232f85bdc97e60738ff4a1855878f79fdb718a91edf2b55b0ecf  tests/formation.mjs
+d62eb3417745554b88f38facaa835ba7def9424b3d97327606f944bee3080a71  tests/motion.mjs

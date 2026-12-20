@@ -26,4 +26,4 @@ It is worked out to the closest understanding from the sources, physics and the 
 "MY CLOSEST UNDERSTANDING" at the exact place it is used, so a later correction touches only that piece. MATCHES still
 never become PASSED, frozen 01_core contracts are unchanged, and SECONDARY tables stay rejected inside 01_core.
 WH roles: the owner settled it — Being's position is frame-dependent (read from context), not one fixed table.
-Closest understandings currently in use: src/02_formation/formation.mjs header (picture cell layout, tone rule, smallest constituent).
+Closest understandings currently in use: src/02_formation/formation.mjs header (picture cell layout, tone rule, smallest constituent); src/03_motion/motion.mjs header (one tick = one frame, tones spaced inside their frame, fixed calibration, no codec here).

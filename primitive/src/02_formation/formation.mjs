@@ -55,6 +55,12 @@ export function step(f) {
   return append(f, { kind: 'step', relation: ev.relation, order: ev.order, masks, from: ev.index, traces })
 }
 
+/** a recorded hold: time passes, nothing moves (§1: "always in motion" includes a recorded hold) */
+export function hold(f) {
+  const ev = current(f)
+  return append(f, { kind: 'hold', relation: ev.relation, order: ev.order, masks: { ...ev.masks }, from: ev.index })
+}
+
 /** change the relationship once (a new observation set); masks stay, the next step reads the new relationship */
 export function changeRelation(f, relation) {
   resolve(relation)
