@@ -1,12 +1,13 @@
 # Swarm site — status and plan (read this first, every session)
 
 Repo: justappgrabbin/Experiential-swarm, branch `swarm-site`, folder `site/`. Front end: `site/living.html` (v64 Families base).
+App vs shelf: `site/` is the app only (~6.7 MB, what ships). Stored copies live OUTSIDE it: `shelf/` (every swarm system, untouched) and `shelf/backups/` (originals before each change). Git history is the back button for every change; nothing stored goes in the app.
 Goal (the user's words): the best dynamic, self-organizing, self-building, growing swarm possible. One body, one UI, five
 layers (Movement, Evolution, Being, Design, Space); the UI is where the units cluster into the image you see.
 
 ## Rules that never change (keep every one in force)
 - One body. No scrapbooking: no extra pages, panels, iframes or second loops beside it. Pieces go in as rules and abilities
-  the same units carry. When two pieces do the same job, one wins; the other stays on the shelf (`systems/`).
+  the same units carry. When two pieces do the same job, one wins; the other stays on the shelf (`shelf/`, outside the app).
 - Never delete what is built. Keep originals beside changes. Every change reversible one at a time (back button).
 - Mask math first (position and relation by bit operations), not word meaning. Ask when unsure; never assume.
 - Human Design is morphology plus spacetime semantics: everything is calculated from rules, not hard-coded.
@@ -20,7 +21,7 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 - Mask reader: words as 6-bit masks read in all five dimension orders; Puder-Parzanchevski primitivity test.
 - Context reader: one-way "stands where" relation; always asks.
 - Settings: optional Qwen coder and TinyLlama teacher, download buttons, GPU adapter check with CPU fallback.
-- `systems/` shelf: every repo, branch and upload that serves the goal, copied untouched, audited (see systems/README.md).
+- `shelf/` (outside the app): every repo, branch and upload that serves the goal, copied untouched, audited (see shelf/README.md).
 
 ## Found that already exists (wire, don't rebuild)
 - Autonomy: Codex3 branch `codex3-all-together` `core/autonomy.js` (AutonomousSwarm), 27/27 tests.
@@ -55,7 +56,7 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 - Merged v64g live pieces into the base: lifecycle.js (resolve export, runHost entry), unitbuild.js (matchesGoal,
   constructRounds generator), morphogenesis.js (enterLive, health-only cycle), hosts.js (health-only appHost: the swarm finds
   the one missing import itself, no asserts required; + `files` getter). hostworld.js kept as base (base is newer).
-  Originals kept in `backups/pre-live-morphogenesis/` (back button). two_environments.js + test brought in.
+  Originals kept in `shelf/backups/pre-live-morphogenesis/` (back button). two_environments.js + test brought in.
 - living.html: every dropped file set now also goes through `finishLive` — the swarm enters, discovers the gap, builds it
   with units visibly moving toward their sources each frame, integrates, extracts, offers the grown file for download.
 - Proof: 40/40 node tests pass. test_live_browser.mjs drops tests/fixtures/unfinished-app into the real page: missing
