@@ -66,6 +66,20 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 - Known limit: with no asserts in the dropped app, "healthy" only means "runs"; the app's own tests are what make the
   filled piece correct. Gaps it handles today: one missing function of bit inputs (up to LIFE.MAX_INPUTS).
 
+## Execution spine — IN (Dec 19, late)
+- Faithful port of Codex2 `computer/engines/unified-execution-spine` (Synthia Universal Execution Spine / UniversalExecutionBridge)
+  into `site/engines/unified-execution-spine` (1.7 MB). One fix, recorded in its PROVENANCE.txt: its browser worker code could
+  not parse (String.raw + escaped backticks), so every browser run failed; Node tests never hit it. 30/30 engine tests pass.
+- living.html: every dropped file runs through the spine first (`runWithSpine`): runs as is, or builds its own runtime from
+  rules when it can't (e.g. Python), remembers it, mirror-rebuild only when synthesis is exhausted. Files that import/export
+  are parts of a multi-file app and are run together by the swarm's live build instead. Empty files say so (the spine
+  reports ok on empty input — guarded on the page).
+- Proof: test_run_browser.mjs drops add.py + the unfinished app: add.py builds its own runtime, prints 5; the app's missing
+  piece is built and the app works with the swarm gone; no page errors.
+- KNOWN ISSUE (next): on a mixed drop the live build sometimes stops early (86 tries vs ~1040) and reports "no healthy
+  formation" — 2 of 3 runs finish. One intermittent background page error (toLowerCase of undefined) seen once, not
+  reproduced on the original or new page since.
+
 ## Milestone 1 — findings (kept)
 - live-morphogenesis-v64g (Codex3 branch, Nov 26) vs base: 21 files identical, 5 differ, 2 new (two_environments.js, test).
 - Both sides moved on: the base has newer work v64g lacks (hostworld passages and XNOR world checks, host validations,

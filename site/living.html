@@ -387,6 +387,9 @@ document.getElementById("any").onchange = async e => { let files = [...e.target.
         const e = remember(window.__PM, { files: fl }, { role: fin.some(x => x.ok) ? "finisher" : "explorer", acts: fin.filter(x => x.ok).map(x => "built " + x.name), before, after });
         savePM(); window.__mesh.share("place", e); if (document.getElementById("teachon").checked) { const out = document.getElementById("teachout"); out.textContent = "asking the teacher (first time downloads the model)…";
           ask(window.__PM, { files: fl }, after, __teacher).then(ideas => { out.innerHTML = ideas.length ? "<b>teacher's ideas</b> (tries only; kept if health improves):<br>" + ideas.map(i => `${i.role}: ${i.acts.join(", ")}`).join("<br>") : "this place is familiar, no teacher needed"; }).catch(err => out.textContent = "teacher unavailable: " + err.message); } } catch (err) { console.warn("place memory", err); } }
+    // execute first (Synthia Universal Execution Spine, faithful port): run each file; if it cannot run, the bridge
+    // synthesizes its own runtime from rules, verifies it, remembers it; rebuild only when synthesis is exhausted
+    await runWithSpine(fl);
     // live morphogenesis (Codex3 v64g): the swarm enters the dropped app, finds the one missing piece by itself
     // (no asserts needed: health = the app runs), builds it with units moving toward their sources on screen, integrates it, leaves
     await finishLive(fl);
@@ -570,8 +573,25 @@ async function finishGrow(O, fl) {
 }
 import { needsOf, finishAppWith } from "./finish.js";
 import { enterLive } from "./morphogenesis.js";
+import { UniversalExecutionBridge } from "./engines/unified-execution-spine/src/pure-synthia/integration/universal-execution-bridge.js";
+const SPINE = new UniversalExecutionBridge();
+async function runWithSpine(fl) {
+  const life = document.getElementById("life"); if (!life) return; const rows = [];
+  for (const f of fl) {
+    if (!f.text || !f.text.trim()) { rows.push(`${f.path}: empty, nothing to run`); continue; }
+    if (/^\s*(import|export)\b/m.test(f.text)) { rows.push(`${f.path}: part of a multi-file app — run together with the others by the swarm below`); continue; }
+    try { const r = await SPINE.execute({ name: f.path, content: f.text });
+      const out = (r.result?.stdout ?? []).join(" | ").slice(0, 160);
+      const how = { "direct-probe-complete": "ran as is", "learned-synthesized-runtime": "ran with a runtime it built earlier",
+        "state-space-runtime-synthesis": "could not run as is, so it built its own runtime and ran that",
+        "exhausted-synthesis-fallback": "synthesis exhausted, rebuilt its own version (mirror) and ran that" }[r.path] ?? r.path;
+      rows.push(`${f.path}: ${r.ok ? how : "failed (" + how + ")"}${out ? " · output: " + out : ""}${!r.ok && r.firstError ? " · error: " + String(r.firstError).slice(0, 120) : ""}`);
+    } catch (e) { rows.push(`${f.path}: failed · ${String(e.message).slice(0, 120)}`); } }
+  life.innerHTML += "<br><b>run</b><br>" + rows.map(x => x.replace(/</g, "&lt;")).join("<br>");
+}
 import { appHost } from "./hosts.js";
 async function finishLive(fl) {
+  fl = fl.filter(f => /\.m?js$/i.test(f.path)); if (!fl.length) return;   // the app the swarm enters = its JavaScript modules; other languages go through the spine
   const life = document.getElementById("life"), host = appHost(fl, { health: files => Number(runHostApp(files).ok) });
   if (host.check() >= 1) return; const out = []; let frames = 0;
   try { const r = await enterLive(O, host, { onFrame: async f => { frames++; if (life) life.dataset.live = `round ${f.round} · ${f.carriers.length} units carrying`; await new Promise(res => requestAnimationFrame(res)); } });

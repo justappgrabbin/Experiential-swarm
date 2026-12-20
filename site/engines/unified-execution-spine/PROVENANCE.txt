@@ -1,0 +1,2 @@
+Faithful copy of Codex2 computer/engines/unified-execution-spine (branch integration/autonomous-android-builder, tree 57ea9efa), unchanged.
+Only change: src/pure-synthia/integration/paper-runtime-sandbox.js line ~120 — worker code inside String.raw used escaped backticks, so the browser worker could not parse (every browser run failed; Node has no Worker so tests never hit it). Replaced with plain string concatenation, same behavior.
