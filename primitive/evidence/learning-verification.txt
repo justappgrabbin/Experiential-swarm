@@ -1,0 +1,9 @@
+revision: learning layer 2026-12-21T00:46:27Z
+v22.23.5
+PASS lock, static dependencies, AST checks and four negative controls
+PASS 3 schemas, OPEN fences, K4, 16 functions, 24576 binary cases on 4096 operand pairs, 64/64 masks and ring vs local outputs, replay + tamper, Sobel, 46 probesets, 44 reduction records
+PASS formation §20: one relationship change → picture AND sound change together, unit by unit; stable ids (two units on mask 13); frozen projections; restore; each program step distinguishable; replay
+PASS motion §16: static scene 0 flicker over 9 frames; moving scene settles into its period-2 cycle after its measured 2-step lead-in; ids carried through every frame and tone; duration 2.25 s; every tone inside its frame; holds and steps in recorded order; replay identical; mid-run relationship change carried through picture and sound
+PASS learning: claim ignored; wrong proposal not enacted (host misses recorded) and not adopted; proposal from 7 shown observations verified on 57 hidden ones and adopted; replay idempotent; formation and motion run the learned law
+a703cd34506b12d9d1d9a0dd84ae2a1b7b26741fc1c6a7e5a491ab9dc529e856  src/04_learning/learning.mjs
+0f21305d2c191d37e8415922103e26c087dbfff0e3f5881b82551af3f25c477a  tests/learning.mjs
