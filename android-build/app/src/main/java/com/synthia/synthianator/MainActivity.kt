@@ -49,11 +49,11 @@ class MainActivity : Activity() {
         val form = group()
         root.addView(form)
         form.addView(text("Initialize swarm", 21f))
-        val birthday = EditText(this).apply { hint="UTC date/time: 2000-01-01 12:00"; setSingleLine(); setTextColor(foreground); setHintTextColor(0xffb7a0ba.toInt()); inputType=InputType.TYPE_CLASS_TEXT }
+        val birthday = EditText(this).apply { hint="UTC date/time: 2000-01-01 12:00"; setSingleLine(); setTextColor(this@MainActivity.foreground); setHintTextColor(0xffb7a0ba.toInt()); inputType=InputType.TYPE_CLASS_TEXT }
         form.addView(birthday)
-        val keywords = EditText(this).apply { hint="Input words, separated by commas"; setTextColor(foreground); setHintTextColor(0xffb7a0ba.toInt()) }
+        val keywords = EditText(this).apply { hint="Input words, separated by commas"; setTextColor(this@MainActivity.foreground); setHintTextColor(0xffb7a0ba.toInt()) }
         form.addView(keywords)
-        val seedField = EditText(this).apply { hint="Seed"; setText("77"); inputType=InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(foreground) }
+        val seedField = EditText(this).apply { hint="Seed"; setText("77"); inputType=InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED; setTextColor(this@MainActivity.foreground) }
         form.addView(seedField)
         val status = text("Enter a UTC date and input to begin.",14f,lime)
         form.addView(status)
