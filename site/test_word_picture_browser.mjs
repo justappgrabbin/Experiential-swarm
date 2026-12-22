@@ -13,7 +13,7 @@ const r = await p.evaluate(async () => {
   const gateName = new Map(book.filter(w => w.source === "gates").map(w => [w.address.gate, w.word]))
   const made = window.__S.units.filter(u => u.word)
   // every unit's whole address is its own; a place unit's word is its line's name in the book (or its gate's name)
-  const key = u => ["dimension", "gate", "line", "color", "tone", "base", "degree", "minute", "second", "arc"].map(k => u.address[k] ?? "").join(".") + "|" + u.word
+  const key = u => ["dimension", "gate", "line", "color", "tone", "base", "degree", "minute", "second", "arc", "page", "spot"].map(k => u.address[k] ?? "").join(".") + "|" + u.word
   const keys = new Set(made.map(key)), dup = made.length - keys.size
   const wrongWord = made.filter(u => u.wordSource === "place" && u.word !== (lineName.get(u.address.gate + ":" + u.address.line) ?? gateName.get(u.address.gate))).length
   const dims = {}; for (const u of made) dims[u.address.dimension] = (dims[u.address.dimension] ?? 0) + 1

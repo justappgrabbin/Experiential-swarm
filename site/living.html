@@ -552,6 +552,9 @@ import { run as runGrammar } from "./grammar.js";
 import { EmergentNet } from "./emergent_net.js";
 import { gossip5, adjacencyByRadius, disagreement } from "./gossip.js";
 import { groupByLevel, adjacencyNear } from "./levels.js";
+// the shortcut checker keeps watching the live swarm: every 10 s it checks every corner and says which broke (corners.js)
+import { checkCorners } from "./corners.js";
+setInterval(() => { try { const r = checkCorners(S, window.__KB ?? null); window.__corners = r; if (!r.ok) console.warn("corner broken:", r.corners.filter(c => !c.ok).map(c => c.corner + " — " + c.broken.join("; ")).join(" | ")); } catch (e) { window.__corners = { ok: false, error: e.message } } }, 10000);
 // motion first, then the words: every few seconds the Movement units get a round of physics lessons (motion_lessons.js)
 import { teachRound, rng as motionRng, track, ownMotion } from "./motion_lessons.js";
 { const R = motionRng(Date.now() % 2147483647); window.__motion = { rounds: 0, last: null };

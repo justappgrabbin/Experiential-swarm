@@ -34,9 +34,11 @@ export function wordUnits() {
   // particle and cannot learn.
   const lines = w => { const m = [...w.toLowerCase().replace(/[^a-z]/g, "")].reduce((v, c) => v ^ (c.charCodeAt(0) & 63), 0); return Array.from({ length: 6 }, (_, i) => (m >> i) & 1) }
   for (const [dimension, d] of Object.entries(PAGE115)) {
-    out.push({ word: d.renamed, source: "page115", address: { dimension, line: 1, lines: lines(d.renamed) } })
-    d.chain.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 1, lines: lines(w) } }))
-    d.natures.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 2, lines: lines(w) } }))
+    // their place is on the page: page 115, their dimension's row, and their spot in it (the title, chain links 1-6
+    // from the bottom, natures 1-5 beside them). `line` is kept as before for the code that reads it.
+    out.push({ word: d.renamed, source: "page115", address: { dimension, line: 1, lines: lines(d.renamed), page: 115, spot: "title" } })
+    d.chain.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 1, lines: lines(w), page: 115, spot: "chain " + (i + 1) } }))
+    d.natures.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 2, lines: lines(w), page: 115, spot: "nature " + (i + 1) } }))
   }
   return out
 }
