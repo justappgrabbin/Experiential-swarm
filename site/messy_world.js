@@ -10,12 +10,13 @@
 // world: every live triple s-p-o becomes a dependency link s→o, so "what can relate to what" is learned from the world.
 import "./vendor/messy-kernel/kernel.js";
 import { DISEMINERFixed } from "./vendor/klein-js/diseminer-engine.fixed.js";
+import { DISEMINERSparse } from "./diseminer_sparse.js";   // same closure, only real links walked (diseminer_sparse.js)
 const { Kernel } = globalThis.SynthiaMessyKernel;
 const ADDR = ["planetary", "dimension", "gate", "line", "color", "tone", "base", "degree", "minute", "second", "arc", "zodiac", "house"];
 const id = u => "u" + u.id;
 
 export class MessyWorld {
-  constructor(seed = 23) { this.k = new Kernel(seed); this.bonds = new Set(); this.D = new DISEMINERFixed(); this.fed = 0; }
+  constructor(seed = 23) { this.k = new Kernel(seed); this.bonds = new Set(); this.D = new DISEMINERSparse(); this.fed = 0; }
   addressOf(u) { return ADDR.map(k => u.address?.[k] ?? "").join("."); }
   /** write the swarm into the world as facts */
   sync(S) {

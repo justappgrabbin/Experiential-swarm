@@ -44,6 +44,21 @@
       this.clock=0;this.seed=seed>>>0;this.nodes={};this.triples=[];
       this.groups={};this.functions={};this.events=[];this.eventId=0;this.tripleId=0;
     }
+    // Index of live triples (speed only: same answers, same order as scanning this.triples). Rebuilt whenever
+    // this.triples is a different array (restore, look-ahead copy); kept in step by assert and neg.
+    _ix(){
+      if(this._ixFor!==this.triples){
+        this._ixFor=this.triples;this._live=new Map();this._bySP=new Map();this._byS=new Map();
+        for(const t of this.triples)if(t.live)this._ixAdd(t);
+      }
+      return this;
+    }
+    _ixAdd(t){
+      this._live.set(t.id,t);
+      const sp=t.s+'\u0000'+t.p;let a=this._bySP.get(sp);if(!a)this._bySP.set(sp,a=new Map());a.set(t.id,t);
+      let b=this._byS.get(t.s);if(!b)this._byS.set(t.s,b=new Map());b.set(t.id,t);
+    }
+    _ixDel(t){this._live.delete(t.id);this._bySP.get(t.s+'\u0000'+t.p)?.delete(t.id);this._byS.get(t.s)?.delete(t.id);}
     event(type,data){const entry={id:++this.eventId,t:this.clock,type,data:clone(data)};this.events.push(entry);return entry;}
     node(id,meta={}){
       invariant(validText(id),'node id must be a non-empty string');
@@ -60,22 +75,22 @@
       invariant(validText(s)&&validText(p),'subject and predicate must be names');
       invariant(o!==undefined && o!==null,'object must be defined');
       this.node(s);if(typeof o==='string')this.node(o);
-      const prev=this.triples.find(t=>t.live&&t.s===s&&t.p===p&&Object.is(t.o,o));
+      this._ix();let prev;for(const t of (this._bySP.get(s+'\u0000'+p)?.values()??[]))if(Object.is(t.o,o)){prev=t;break;}
       if(prev)return prev;
       const t={id:++this.tripleId,s,p,o,secondary:clone(secondary),created:this.clock,removed:null,live:true};
-      this.triples.push(t);this.event('ASSERT',{id:t.id,s,p,o,secondary});return t;
+      this.triples.push(t);this._ixAdd(t);this.event('ASSERT',{id:t.id,s,p,o,secondary});return t;
     }
     neg(s,p,o){
       let count=0;
-      for(const t of this.triples){if(t.live&&t.s===s&&t.p===p&&(o===undefined||Object.is(t.o,o))){t.live=false;t.removed=this.clock;count++;this.event('NEG',{id:t.id,s:t.s,p:t.p,o:t.o});}}
+      this._ix();for(const t of [...(this._bySP.get(s+'\u0000'+p)?.values()??[])]){if(t.live&&(o===undefined||Object.is(t.o,o))){t.live=false;t.removed=this.clock;this._ixDel(t);count++;this.event('NEG',{id:t.id,s:t.s,p:t.p,o:t.o});}}
       return count;
     }
     set(s,p,o){
       invariant(o!==undefined&&o!==null,'SET requires value');
       this.neg(s,p);return this.assert(s,p,o);
     }
-    active(){return this.triples.filter(t=>t.live);}
-    query({s,p,o}={}){return this.active().filter(t=>(s===undefined||Object.is(t.s,s))&&(p===undefined||Object.is(t.p,p))&&(o===undefined||Object.is(t.o,o)));}
+    active(){this._ix();return [...this._live.values()];}
+    query({s,p,o}={}){this._ix();const src=s!==undefined&&p!==undefined?[...(this._bySP.get(s+'\u0000'+p)?.values()??[])]:s!==undefined?[...(this._byS.get(s)?.values()??[])]:this.active();return src.filter(t=>(s===undefined||Object.is(t.s,s))&&(p===undefined||Object.is(t.p,p))&&(o===undefined||Object.is(t.o,o)));}
     // A relational join over triples. Variables are bound through the SAME graph.
     solutions(patterns,where=[]){
       invariant(Array.isArray(patterns),'patterns must be an array');

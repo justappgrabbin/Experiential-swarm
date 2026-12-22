@@ -550,6 +550,7 @@ import { growSelf, grownParts } from "./selfhost.js";
 import { run as runGrammar } from "./grammar.js";
 import { EmergentNet } from "./emergent_net.js";
 import { gossip5, adjacencyByRadius, disagreement } from "./gossip.js";
+import { groupByLevel, adjacencyNear } from "./levels.js";
 import { QTable } from "./qlearn.js";
 import { fpGrowth, rules as assocRules } from "./fpgrowth.js";
 import { gather, dispersion, bistable, energy } from "./morphmatter.js";
@@ -665,8 +666,10 @@ setInterval(() => { if (!RULES || nativeParams.get("neural")!=="on") return; con
 setInterval(() => { const live = S.units.filter(u => !u.latent && !u.broken && u.address?.gate && u.x != null); if (live.length < 3) return;
   const lead = DIM_NAMES.includes(S.leader) ? S.leader : "Movement", rows = live.map(u => { const m = maskFromKingWen(u.current?.gate ?? u.address.gate), o = { x: u.x, y: u.y };
     for (const [k, d] of [["M", "Movement"], ["E", "Evolution"], ["B", "Being"], ["D", "Design"]]) o[k] = positionIn(orderFor(d, lead), m); return o; });
-  const xs = rows.map(r => r.x), span = Math.max(...xs) - Math.min(...xs) || 1, G = gossip5(rows, adjacencyByRadius(rows, span / 6)), H = G.H; window.__reading = G.reading;
-  live.forEach((u, i) => u.recognized = H[i]); W.gossip = disagreement(H); wsay(); }, 4000);
+  // zoom level: a big swarm is read one level up (nearby units grouped into cells that act as one); small swarms as is
+  const L = groupByLevel(rows, 400, ["M", "E", "B", "D"]), cells = L.cells; window.__recognitionLevel = L.level;
+  const xs = cells.map(r => r.x), span = Math.max(...xs) - Math.min(...xs) || 1, G = gossip5(cells, adjacencyNear(cells, span / 6)), H = G.H; window.__reading = G.reading;
+  live.forEach((u, i) => u.recognized = H[L.of[i]]); W.gossip = disagreement(H); wsay(); }, 4000);
 
 // what goes together: places and what was done there → itemsets → rules the swarm can lean on
 setInterval(() => { try { const mem = JSON.parse(localStorage.getItem("synthia-places") || "null"); const tx = (mem?.entries ?? []).map(e => [e.role, ...(e.acts ?? [])].filter(Boolean).map(String));

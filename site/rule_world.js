@@ -23,7 +23,17 @@ export class RuleWorld {
   reach(u) { const arc = Number(u.address?.arcsecond ?? u.address?.arc ?? 0); return this.base + (Math.min(99, Math.max(0, arc)) / 99) * this.span; }
   tick(S) {
     const U = S.units.filter(u => !u.broken && u.address?.gate);
-    for (let i = 0; i < U.length; i++) for (let j = i + 1; j < U.length; j++) {
+    // Same pairs in the same order (i < j) as testing every pair. Only two kinds of pair do anything: channel partners
+    // (found by gate) and units within touching reach (found through a grid one widest-reach wide).
+    const byGate = new Map(); U.forEach((u, i) => { const g = u.address.gate; if (!byGate.has(g)) byGate.set(g, []); byGate.get(g).push(i) })
+    const partnerGates = new Map(); for (const g of byGate.keys()) partnerGates.set(g, [...byGate.keys()].filter(h => channelKey(g, h)))
+    const R = U.reduce((m, u) => Math.max(m, this.reach(u)), 0) || 1, cell = new Map(), ck = (x, y) => x * 100003 + y
+    U.forEach((u, i) => { const k = ck(Math.floor(u.x / R), Math.floor(u.y / R)); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(i) })
+    for (let i = 0; i < U.length; i++) {
+      const cand = new Set(), cx = Math.floor(U[i].x / R), cy = Math.floor(U[i].y / R)
+      for (const h of partnerGates.get(U[i].address.gate)) for (const j of byGate.get(h)) if (j > i) cand.add(j)
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const j of cell.get(ck(cx + dx, cy + dy)) ?? []) if (j > i) cand.add(j)
+      for (const j of [...cand].sort((p, q) => p - q)) {
       const a = U[i], b = U[j], d = Math.hypot(a.x - b.x, a.y - b.y);
       const ch = channelKey(a.address.gate, b.address.gate);
       if (ch) { const k = this.pull * (1 - Math.min(1, d)); a.x += (b.x - a.x) * k; a.y += (b.y - a.y) * k; b.x += (a.x - b.x) * k; b.y += (a.y - b.y) * k; this.stats.channelPulls++; }
@@ -34,6 +44,7 @@ export class RuleWorld {
       if (!c.crosses) { a.health = Math.max(0, (a.health ?? 1) - this.wear); b.health = Math.max(0, (b.health ?? 1) - this.wear); this.stats.worn++; continue; }
       this.stats.crossed++; if (c.by.blindSpot) this.stats.blind++;
       this.carry(a, b, ch, c.by);
+      }
     }
     return this.stats;
   }

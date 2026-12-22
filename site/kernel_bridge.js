@@ -18,18 +18,24 @@ const lonOf = a => a.longitude ?? (WHEEL_START + WHEEL.indexOf(a.gate) * 5.625 +
 export class KernelBridge {
   constructor(S) { this.S = S; this.field = null; this.n = 0; this.flips = 0; this.meetings = 0; this.rebuild(); }
   rebuild() {
-    const live = this.S.units.filter(u => !u.broken);
-    for (const u of live) { u.kp ??= makeParticle(u.id, lonOf(u.address), { body: 0 }); u.charge = chargeOf(u.kp); }
-    this.field = new Field(live.map(u => u.kp)); this.n = live.length; this.byId = new Map(live.map(u => [u.id, u]));
+    // One kernel particle per place on the wheel. A particle is made from its longitude alone, so units at the same
+    // longitude (a word placed in many squares of a picture) are the same particle to the kernel: it runs once and
+    // every unit at that place follows it (its body). Positions and meetings stay per unit.
+    const live = this.S.units.filter(u => !u.broken), byLon = new Map()
+    for (const u of live) { const lon = lonOf(u.address); if (!byLon.has(lon)) byLon.set(lon, []); byLon.get(lon).push(u) }
+    this.body = new Map()
+    for (const [lon, us] of byLon) { const lead = us[0]; lead.kp ??= makeParticle(lead.id, lon, { body: 0 })
+      for (const u of us) { u.kp = lead.kp; u.charge = chargeOf(lead.kp) } this.body.set(lead.kp.id, us) }
+    this.field = new Field([...this.body.keys()].map(id => this.body.get(id)[0].kp)); this.n = live.length; this.byId = new Map(live.map(u => [u.id, u]));
   }
-  /** one kernel event: nets run, tension, changing lines; flips become each unit's current gate */
+  /** one kernel event: nets run, tension, changing lines; flips become the current gate of every unit at that place */
   step() {
     if (this.S.units.filter(u => !u.broken).length !== this.n) this.rebuild();
     const before = this.field.shadow.length; this.field.step();
-    for (const ev of this.field.shadow.slice(before)) if (ev.kind === "line-flip") { const u = this.byId.get(ev.particle); if (u) { u.current = { gate: ev.to, line: ev.line, from: ev.from, cause: ev.cause }; this.flips++; } }
-    for (const u of this.byId.values()) u.tension = u.kp.tension ?? 0;
+    for (const ev of this.field.shadow.slice(before)) if (ev.kind === "line-flip") for (const u of this.body.get(ev.particle) ?? []) { u.current = { gate: ev.to, line: ev.line, from: ev.from, cause: ev.cause }; this.flips++; }
+    for (const [id, us] of this.body) { const t = this.field.p.get(id)?.tension ?? 0; for (const u of us) u.tension = t }
     if (this.field.shadow.length > 3000) this.field.shadow.splice(0, this.field.shadow.length - 1500);   /* keep memory bounded in a live page */
-    return { formations: this.field.formations?.size ?? 0, flips: this.flips, shadow: this.field.shadow.length };
+    return { formations: this.field.formations?.size ?? 0, flips: this.flips, shadow: this.field.shadow.length, places: this.body.size };
   }
   /** the +/0/- meeting rule on live positions */
   meetAll(radius = 0.06, push = 0.0015) {

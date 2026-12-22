@@ -20,7 +20,7 @@ export function crossOf(u, heading) {
 }
 
 /** one unit's OPP, from what it actually is and senses right now */
-export function oppOf(u, units, { reach = 0.08 } = {}) {
+export function oppOf(u, units, { reach = 0.08, grid = null } = {}) {
   // orientation: which way it is heading (its motion since last read), and what its gate does (its direction of action)
   const dx = u.x - (u._ox ?? u.x), dy = u.y - (u._oy ?? u.y); u._ox = u.x; u._oy = u.y;
   const heading = Math.hypot(dx, dy) > 1e-6 ? Math.atan2(dy, dx) : (u.opp?.orientation.heading ?? null);
@@ -28,7 +28,8 @@ export function oppOf(u, units, { reach = 0.08 } = {}) {
   // position: where it stands and as what in this place
   const position = { x: u.x, y: u.y, as: f.op, field: u.address.field ?? u.address.dimension, latent: !!u.latent, line: u.current?.line ?? u.address.line };
   // perception: what it takes in from where it stands — who is within reach, what they do, how many it resonates with
-  const seen = units.filter(o => o !== u && !o.broken && Math.hypot(o.x - u.x, o.y - u.y) < reach);
+  // same reach as always; with a grid only the neighbouring cells are looked through (identical result, far fewer checks)
+  const seen = (grid ? grid.near(u) : units).filter(o => o !== u && !o.broken && Math.hypot(o.x - u.x, o.y - u.y) < reach);
   const ops = {}; for (const o of seen) { const op = gateFunction(o.current?.gate ?? o.address.gate).op; ops[op] = (ops[op] ?? 0) + 1; }
   const perception = { count: seen.length, ops, charge: seen.reduce((s, o) => s + (o.charge ?? 0), 0), mood: u.mood ?? null };
   position.cross = crossOf(u, heading);   // fixed place, relative axes
@@ -57,4 +58,14 @@ export function popOf(units) {
 }
 
 /** read every unit's OPP, then the swarm's POP */
-export function readPOP(units, opts) { for (const u of units) if (!u.broken) oppOf(u, units, opts); return popOf(units); }
+export function readPOP(units, opts = {}) { const reach = opts.reach ?? 0.08, grid = nearGrid(units.filter(u => !u.broken), reach)
+  for (const u of units) if (!u.broken) oppOf(u, units, { ...opts, reach, grid }); return popOf(units); }
+
+/** units sorted into square cells one reach wide; near(u) returns everyone in u's cell and the eight around it */
+export function nearGrid(units, reach) {
+  const cells = new Map(), key = (cx, cy) => cx * 100003 + cy, at = v => Math.floor(v / reach)
+  for (const u of units) { const k = key(at(u.x), at(u.y)); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(u) }
+  return { near(u) { const cx = at(u.x), cy = at(u.y), out = []
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) { const c = cells.get(key(cx + dx, cy + dy)); if (c) for (const o of c) out.push(o) }
+    return out } }
+}
