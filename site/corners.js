@@ -11,6 +11,7 @@
 //   own particle every unit in the kernel has its own particle, not one standing in for others
 //   ties met    every live tie in the kernel is between units that have actually met
 //   source      every word a unit carries came from a source (book line, gate, page) or its place, never made up
+import { sixOf, sixByFull, sixGrid } from "./neighbors.js"
 const ADDRESS_KEYS = ["dimension", "gate", "line", "color", "tone", "base", "degree", "minute", "second", "arc", "zodiac", "house", "page", "spot"]   // page/spot: a word placed on a page, not the wheel
 const keyOf = a => ADDRESS_KEYS.map(k => a?.[k] ?? "").join(".")
 
@@ -41,5 +42,12 @@ export function checkCorners(S, K = null) {
 
   const noSource = units.filter(u => u.word && !["lines", "gates", "page115", "place"].includes(u.wordSource))
   corner("words come from a source", noSource.map(u => `unit ${u.id} "${u.word}" has no source`))
+  // six neighbors: the grid shortcut must find exactly the six the full measure finds (neighbors.js)
+  const wrongSix = []
+  if (units.length > 7) { const reach = Math.max(0.005, Math.sqrt(6 / units.length)), ring = sixGrid(units, reach)
+    for (let i = 0; i < 25; i++) { const u = units[(i * 7919) % units.length]
+      const a = sixOf(u, ring, reach).map(p => p[0]), b = sixByFull(u, units).map(p => p[0])
+      if (a.length !== b.length || a.some((d, j) => Math.abs(d - b[j]) > 1e-12)) wrongSix.push(`unit ${u.id}: grid six differ from full six`) } }
+  corner("six neighbors: grid matches full measure", wrongSix)
   return { ok: out.every(c => c.ok), corners: out }
 }

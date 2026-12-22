@@ -217,8 +217,19 @@ async function rememberNow() {
 }
 const cv = document.getElementById("c"), cx = cv.getContext("2d"), info = document.getElementById("info"), st = document.getElementById("st");
 let running = true, armed = null;
-const px = u => [u.x * cv.width * 0.9 + cv.width * 0.05, u.y * cv.height * 0.9 + cv.height * 0.05];
-function draw() { draw0(); drawTrial(); }
+// zoom (Celestial: "when you look at the screen, all you see is the picture. But when you zoom in, you can see the words")
+const VIEW = { z: 1, ox: 0.5, oy: 0.5 }, PINCH = new Map(); window.__VIEW = VIEW;
+const px = u => [(u.x - VIEW.ox) * VIEW.z * cv.width * 0.9 + cv.width / 2, (u.y - VIEW.oy) * VIEW.z * cv.height * 0.9 + cv.height / 2];
+const unzoom = (x, y) => { const ux = (x - cv.width / 2) / (VIEW.z * cv.width * 0.9) + VIEW.ox, uy = (y - cv.height / 2) / (VIEW.z * cv.height * 0.9) + VIEW.oy;
+  return [ux * cv.width * 0.9 + cv.width * 0.05, uy * cv.height * 0.9 + cv.height * 0.05]; };
+function draw() { draw0(); drawTrial(); drawNames(); }
+// zoomed in: each unit's own name where it stands; a unit among opposites (ops) shows warm, one among its own kind cool
+function drawNames() { if (VIEW.z < 3) return; const k = devicePixelRatio; cx.textBaseline = "middle"; cx.textAlign = "center";
+  cx.font = `${Math.min(14, 3 + VIEW.z) * k}px system-ui`;
+  for (const u of S.units) { if (u.broken || !u.word) continue; const [x, y] = px(u); if (x < 0 || y < 0 || x > cv.width || y > cv.height) continue;
+    const dis = u.dissonance ?? 0, kin = (u.kin ?? 0) / 6;
+    cx.fillStyle = dis > 0 ? `hsl(${20 - 20 * dis} 90% ${70 - 15 * dis}%)` : `hsl(${200 + 40 * kin} 60% 78%)`; cx.fillText(u.word, x, y); }
+  cx.textAlign = "start"; }
 // live building: units carrying a step get a ring and their operation's name, with lines from the units feeding them
 function drawTrial() { const k = devicePixelRatio, on = S.units.filter(u => u.trialRole && !u.broken); if (!on.length) return;
   cx.save(); cx.textBaseline = "bottom"; cx.font = `${11 * k}px system-ui`;
@@ -240,7 +251,7 @@ function draw0() {
       cx.font = `${size}px system-ui`; cx.globalAlpha = 0.35 + 0.65 * u.health;
       cx.fillStyle = `hsl(${f.color.h} ${f.color.s * u.health}% ${f.color.l}%)`; cx.fillText(f.area.join(" "), x, y); }
     cx.globalAlpha = 1; st.textContent = `words · lead ${S.leader} · order ${S.units[0]?.four.order.map(d => d[0]).join("-")}`; return; }
-  if (S.image) { cx.fillStyle = "#0d0d12"; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "source-over"; const cw = cv.width * 0.9 / S.image.w, ch = cv.height * 0.9 / S.image.h;   // picture mode: each unit is one cell
+  if (S.image) { cx.fillStyle = "#0d0d12"; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "source-over"; const cw = cv.width * 0.9 * VIEW.z / S.image.w, ch = cv.height * 0.9 * VIEW.z / S.image.h;   // picture mode: each unit is one cell
     for (const u of live) { const a = S.appearance(u), [x, y] = px(u), L = u.target ? u.target.layer : 0;
       // each layer lays down one thin coat in the unit's own colour; where five coats stack the picture is darkest
       // the unit wears the colour of the place it settled (its environment), faded by its health
@@ -266,8 +277,8 @@ function draw0() {
   st.textContent = `lead ${S.leader} · t ${S.t} · alive ${live.length} · broken off ${br} · clusters ${S.clusters().length}` + (window.__O?.focus?.status === 'resolved' ? ` · focus ${window.__O.focus.longitude.toFixed(1)}°` : '') + (window.__formation ? ` · reads as ${window.__formation}` : '') + (window.__N ? ` · needs open ${window.__N.open.length} · closed ${window.__N.closed.length}` : '');
 }
 let armedPart = null;
-cv.onpointerdown = ev => {
-  const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) * devicePixelRatio, y = (ev.clientY - r.top) * devicePixelRatio;
+cv.onpointerdown = ev => { if (PINCH.size >= 1) return;   // a second finger is a pinch, not a tap
+  const r = cv.getBoundingClientRect(), [x, y] = unzoom((ev.clientX - r.left) * devicePixelRatio, (ev.clientY - r.top) * devicePixelRatio);
   if (S.image) {                                     // picture: the function side acts on whole parts
     const w = S.image.w, h = S.image.h, gx = Math.floor((x / cv.width - 0.05) / 0.9 * w), gy = Math.floor((y / cv.height - 0.05) / 0.9 * h);
     if (gx < 0 || gy < 0 || gx >= w || gy >= h) return;
@@ -552,6 +563,22 @@ import { run as runGrammar } from "./grammar.js";
 import { EmergentNet } from "./emergent_net.js";
 import { gossip5, adjacencyByRadius, disagreement } from "./gossip.js";
 import { groupByLevel, adjacencyNear } from "./levels.js";
+// zoom by pinch (two fingers) or wheel; double-tap returns to the whole picture
+{ const dist = () => { const [a, b] = [...PINCH.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }; let d0 = 0, z0 = 1;
+  const zoomAt = (z, sx, sy) => { const r = cv.getBoundingClientRect(), x = (sx - r.left) * devicePixelRatio, y = (sy - r.top) * devicePixelRatio;
+    const ux = (x - cv.width / 2) / (VIEW.z * cv.width * 0.9) + VIEW.ox, uy = (y - cv.height / 2) / (VIEW.z * cv.height * 0.9) + VIEW.oy;
+    VIEW.z = Math.max(1, Math.min(40, z)); VIEW.ox = ux - (x - cv.width / 2) / (VIEW.z * cv.width * 0.9); VIEW.oy = uy - (y - cv.height / 2) / (VIEW.z * cv.height * 0.9);
+    if (VIEW.z === 1) { VIEW.ox = 0.5; VIEW.oy = 0.5; } draw(); };
+  cv.addEventListener("pointerdown", e => { PINCH.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); if (PINCH.size === 2) { d0 = dist(); z0 = VIEW.z; } });
+  cv.addEventListener("pointermove", e => { const p = PINCH.get(e.pointerId); if (!p) return; const lx = p.x, ly = p.y; p.x = e.clientX; p.y = e.clientY;
+    if (PINCH.size === 2 && d0) { const [a, b] = [...PINCH.values()]; zoomAt(z0 * dist() / d0, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+    else if (PINCH.size === 1 && VIEW.z > 1) { VIEW.ox -= (p.x - lx) * devicePixelRatio / (VIEW.z * cv.width * 0.9); VIEW.oy -= (p.y - ly) * devicePixelRatio / (VIEW.z * cv.height * 0.9); draw(); } });
+  const up = e => { PINCH.delete(e.pointerId); if (PINCH.size < 2) d0 = 0; }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("wheel", e => { e.preventDefault(); zoomAt(VIEW.z * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY); }, { passive: false });
+  cv.addEventListener("dblclick", () => { VIEW.z = 1; VIEW.ox = 0.5; VIEW.oy = 0.5; draw(); }); }
+// every unit knows its six nearest, their names, how many are its own kind, how many are opposite; the tea spreads one hop each round
+import { knowNeighbors } from "./neighbors.js";
+setInterval(() => { try { knowNeighbors(S); } catch (e) { console.warn("neighbors:", e.message); } }, 2000);
 // the shortcut checker keeps watching the live swarm: every 10 s it checks every corner and says which broke (corners.js)
 import { checkCorners } from "./corners.js";
 setInterval(() => { try { const r = checkCorners(S, window.__KB ?? null); window.__corners = r; if (!r.ok) console.warn("corner broken:", r.corners.filter(c => !c.ok).map(c => c.corner + " — " + c.broken.join("; ")).join(" | ")); } catch (e) { window.__corners = { ok: false, error: e.message } } }, 10000);
