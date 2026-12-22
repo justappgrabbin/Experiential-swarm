@@ -552,10 +552,14 @@ import { EmergentNet } from "./emergent_net.js";
 import { gossip5, adjacencyByRadius, disagreement } from "./gossip.js";
 import { groupByLevel, adjacencyNear } from "./levels.js";
 // motion first, then the words: every few seconds the Movement units get a round of physics lessons (motion_lessons.js)
-import { teachRound, rng as motionRng } from "./motion_lessons.js";
+import { teachRound, rng as motionRng, track, ownMotion } from "./motion_lessons.js";
 { const R = motionRng(Date.now() % 2147483647); window.__motion = { rounds: 0, last: null };
   setInterval(() => { try { if (!S.units.some(u => u.address?.dimension === "Movement")) return;
-    const r = teachRound(S, R, { max: 200 }); window.__motion.rounds++; window.__motion.last = r; } catch (e) { window.__motion.error = e.message } }, 3000); }
+    const r = teachRound(S, R, { max: 200 }); window.__motion.rounds++; window.__motion.last = r;
+    // the words take their motion: each Movement word watches its own path and keeps the law that predicts it
+    let n = 0, ok = 0; for (const u of S.units) if (u.address?.dimension === "Movement" && u.word && u.trail?.length >= 10) { const m = ownMotion(S, u); if (m) { n++; if (m.ok) ok++ } }
+    window.__motion.words = { read: n, predicted: ok }; } catch (e) { window.__motion.error = e.message } }, 3000);
+  setInterval(() => { for (const u of S.units) if (u.address?.dimension === "Movement" && u.word) track(u) }, 300); }
 import { QTable } from "./qlearn.js";
 import { fpGrowth, rules as assocRules } from "./fpgrowth.js";
 import { gather, dispersion, bistable, energy } from "./morphmatter.js";

@@ -29,10 +29,14 @@ export function wordUnits() {
       out.push({ word: name, source: "lines", address: { gate, line: li + 1, ...place(gi, li + 1) } })
     })
   })
+  // page words have no gate on the page; their lines come from their own letters (mask math: each letter's code, last
+  // six bits, XOR'd together, line 1 = lowest bit), the same mask the page learner uses. Without lines a unit is not a
+  // particle and cannot learn.
+  const lines = w => { const m = [...w.toLowerCase().replace(/[^a-z]/g, "")].reduce((v, c) => v ^ (c.charCodeAt(0) & 63), 0); return Array.from({ length: 6 }, (_, i) => (m >> i) & 1) }
   for (const [dimension, d] of Object.entries(PAGE115)) {
-    out.push({ word: d.renamed, source: "page115", address: { dimension, line: 1 } })
-    d.chain.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 1 } }))
-    d.natures.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 2 } }))
+    out.push({ word: d.renamed, source: "page115", address: { dimension, line: 1, lines: lines(d.renamed) } })
+    d.chain.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 1, lines: lines(w) } }))
+    d.natures.forEach((w, i) => out.push({ word: w, source: "page115", address: { dimension, line: i + 2, lines: lines(w) } }))
   }
   return out
 }
