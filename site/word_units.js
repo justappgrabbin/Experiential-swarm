@@ -41,16 +41,38 @@ export function wordUnits() {
   return out
 }
 
-// Hands out words for one layer: its own page words first, then gate and line words in book order. When every word
-// is placed and the picture still needs units, a word is placed again (same word, same address, like a letter used
-// twice in a sentence); its copy number is kept.
+// Hands out units for one layer. Every unit gets its OWN place on the wheel, so no two units share an address.
+//   1. the layer's own page words first (they have no gate on the page; their lines come from their letters)
+//   2. then places on the wheel, down to the base: 64 gates × 6 lines × 6 colors × 6 tones × 5 bases = 69,120 places.
+//      A layer of dimension d takes the places whose base belongs to d (Base 1..5 = Movement, Evolution, Being, Design,
+//      Space — address.js, Ra's Colors book p.40), so each layer has 13,824 places of its own. The whole address
+//      (gate, line, color, tone, base, degree, minute, second, arc, zodiac) is read from the place by address.js's own
+//      addressOf, at the middle of that base's slice of the wheel. The unit's word is its line's name in the book
+//      (the gate's name where that line's page is not sent yet).
+//   Places are taken in a spread order (stepping 7919 at a time through the 13,824, a step that shares no factor with
+//   it), so a picture's units cover the whole wheel instead of crowding one gate. Past 13,824 units in one layer the
+//   places run out at base level; then a place is used a second time at the next arc-second further on (still a
+//   different address).
+import { addressOf, WHEEL, WHEEL_START, DIMENSIONS } from "./address.js"
+const BASE_OF = Object.fromEntries(DIMENSIONS.map(d => [d.name, d.base]))
+const CELLS = 64 * 6 * 6 * 6, STEP = 7919
+const lineWord = new Map(); for (const [gate, gateName, lines] of GATES) lines.forEach((n, i) => lineWord.set(gate + ":" + (i + 1), n === MISSING ? gateName : n))
+export function placeAddress(dimension, cell, round = 0) {
+  const base = BASE_OF[dimension] ?? 1, gi = Math.floor(cell / 216), r = cell % 216
+  const line = Math.floor(r / 36) + 1, color = Math.floor((r % 36) / 6) + 1, tone = (r % 6) + 1
+  // offset inside the gate, in fractions of the gate: line, color, tone, base slices, then the middle of the base slice
+  const f = ((line - 1) * 180 + (color - 1) * 30 + (tone - 1) * 5 + (base - 1) + 0.5) / 1080
+  const lon = WHEEL_START + gi * 5.625 + f * 5.625 + round / 3600
+  const a = addressOf(0, lon); delete a.planetary; delete a.side
+  return { word: lineWord.get(a.gate + ":" + a.line), address: a }
+}
 export class WordPool {
-  constructor(words = wordUnits()) { this.words = words; this.used = new Map() }
+  constructor(words = wordUnits()) { this.words = words; this.used = new Set(); this.next = {} }
   take(dimension) {
-    const order = [...this.words.filter(w => w.address.dimension === dimension), ...this.words.filter(w => !w.address.dimension)]
-    let best = null, bestN = Infinity
-    for (const w of order) { const n = this.used.get(w) ?? 0; if (n < bestN) { best = w; bestN = n; if (n === 0) break } }
-    this.used.set(best, bestN + 1)
-    return { word: best.word, source: best.source, copy: bestN, address: { ...best.address, dimension } }
+    const page = this.words.find(w => w.address.dimension === dimension && !this.used.has(w))
+    if (page) { this.used.add(page); return { word: page.word, source: page.source, copy: 0, address: { ...page.address, dimension } } }
+    const n = this.next[dimension] = (this.next[dimension] ?? -1) + 1, cell = (n * STEP) % CELLS, round = Math.floor(n / CELLS)
+    const p = placeAddress(dimension, cell, round)
+    return { word: p.word, source: "place", copy: round, address: p.address }
   }
 }
