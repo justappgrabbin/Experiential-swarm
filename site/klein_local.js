@@ -50,6 +50,9 @@ export function ato(A, B, C) { return C.map((c, i) => c ^ (A[i] ^ B[i])); }
  *  Two units with no shared bits cannot reason by analogy: the result is copied as it was (plain imitation). */
 export function sharedWidth(a, b) { return Math.min(a.lines?.length ?? 0, b.lines?.length ?? 0, KEY_BITS); }
 export function instinct(me, neighbour, result) {
+  // the analogy is over an ACTION's bits; a result that is not one of the actions (e.g. a law of motion) has no bits
+  // to reason over and passes as it was, the same plain imitation as two units with no shared bits
+  if (!ACTIONS.includes(result)) return result;
   const k = sharedWidth(me, neighbour), B = actionBits(result);
   if (k === 0) return result;
   const D = ato(keyOf(neighbour).slice(0, k), B.slice(KEY_BITS - k), keyOf(me).slice(0, k));
