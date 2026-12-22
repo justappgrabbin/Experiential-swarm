@@ -33,12 +33,20 @@ export class KernelBridge {
   }
   /** the +/0/- meeting rule on live positions */
   meetAll(radius = 0.06, push = 0.0015) {
-    const us = [...this.byId.values()]; let m = 0;
-    for (let i = 0; i < us.length; i++) for (let j = i + 1; j < us.length; j++) {
-      const a = us[i], b = us[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (!d || d > radius) continue;
-      const s = meet(a.charge, b.charge); m++; if (!s) continue;                  // 0: contact registers limits only
-      const f = s * push / d; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f; }   // +: closer · -: apart
-    this.meetings += m; return m;
+    // Same pairs in the same order as testing every pair (i < j), found through a grid of cells one radius wide.
+    const us = [...this.byId.values()]; let m = 0
+    const cell = new Map(), key = (cx, cy) => cx * 100003 + cy
+    us.forEach((u, i) => { const k = key(Math.floor(u.x / radius), Math.floor(u.y / radius)); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(i) })
+    for (let i = 0; i < us.length; i++) {
+      const a = us[i], cx = Math.floor(a.x / radius), cy = Math.floor(a.y / radius), near = []
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const j of cell.get(key(cx + dx, cy + dy)) ?? []) if (j > i) near.push(j)
+      near.sort((p, q) => p - q)
+      for (const j of near) {
+        const b = us[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (!d || d > radius) continue
+        const s = meet(a.charge, b.charge); m++; if (!s) continue                    // 0: contact registers limits only
+        const f = s * push / d; a.x += dx * f; a.y += dy * f; b.x -= dx * f; b.y -= dy * f }   // +: closer · -: apart
+    }
+    this.meetings += m; return m
   }
   sentence(u) { try { return addressSentence(u.kp, { frame: u.address.field && u.address.field !== "sample chart" ? u.address.field : u.kp.dress.dimension }).sentence; } catch (e) { return ""; } }
 }

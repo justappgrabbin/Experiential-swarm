@@ -124,6 +124,7 @@ import { pdfText, splitByGate, shelve, shelf, teach } from "./bookshelf.js";
 import { lifecycle, discover, observe, runHost as runHostApp } from "./lifecycle.js";
 const LIB = JSON.parse(localStorage.getItem("synthia-library") || '{"entries":{}}'); window.__LIB = LIB;
 import { parseGLB, sampleSurface, project } from "./glb.js";
+import { WordPool } from "./word_units.js"; const WORDS = new WordPool(); window.__WORDS = WORDS;
 import { cornersOf, warp } from "./warp.js";
 import { readScene } from "./scene.js";
 const N = new Needs(JSON.parse(localStorage.getItem("synthia-needs") || "null")); window.__N = N;
@@ -330,18 +331,15 @@ var formPicture = async function (files) { if (!files.length) return; picName = 
   // one unit per square: a square belongs to the deepest layer it reaches (its own band), made in that layer's dimension
   const need = [0, 0, 0, 0, 0]; for (let i = 0; i < w * h; i++) { let b = 0; for (let k = 0; k < 5; k++) if (pre.layers[k][i]) b = k; need[b]++; }
   need.forEach((n, k) => { const have = S.units.filter(u => !u.broken && u.address.dimension === DIMS[k]).length;
-    for (let i = have; i < n; i++) { const a = { gate: 1 + Math.floor(Math.random() * 64), line: 1 + Math.floor(Math.random() * 6), color: 1 + Math.floor(Math.random() * 6),
-      tone: 1 + Math.floor(Math.random() * 6), base: k + 1, dimension: DIMS[k] };
-      const want = 3;   // nested: every dimension holds all of them
-      if (want >= 2) Object.assign(a, { degree: Math.floor(Math.random() * 30), minute: Math.floor(Math.random() * 60), second: Math.floor(Math.random() * 60) });
-      if (want >= 3) Object.assign(a, { arc: Math.floor(Math.random() * 100), house: 1 + Math.floor(Math.random() * 12) });
-      S.add(a, "person"); } });
+    for (let i = have; i < n; i++) {   // the words are the swarm: each new unit is a book word carrying its own address
+      const wd = WORDS.take(DIMS[k]), a = { ...wd.address, base: k + 1 };
+      const u = S.add(a, "person"); u.word = wd.word; u.wordSource = wd.source; u.wordCopy = wd.copy; } });
   const im = S.picture(gray, w, h); S.imageRGB = maps.mask ?? maps.packed ?? window.__pix.d;
   { const src = S.imageRGB, pg = new Float32Array(w * h); for (let i = 0; i < w * h; i++) pg[i] = (0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2]) / 255;
     S.partEdges = src === window.__pix.d ? null : (await import("./bhantugh_ops.js")).asciiImage(pg, w, h).edges; }   // the parts level sees its own borders   /* packed maps are surface, not parts: parts come from the seen picture */   // parts come from the mask level when there is one
   // the square each unit settled on sets its degree, minute, second and arc-second — only if its dimension carries "when"
   for (const u of S.units) { u.q = qualitiesOfState(u.address.dimension); u.carries = carriedSections(u.address.dimension, S.leader);
-    if (u.target && u.carries.includes("when")) Object.assign(u.address, fineFromCell(Math.floor(u.target.x * w), Math.floor(u.target.y * h), w, h)); }
+    if (u.target && u.carries.includes("when") && !u.word) Object.assign(u.address, fineFromCell(Math.floor(u.target.x * w), Math.floor(u.target.y * h), w, h)); }
   // which squares hold a unit that carries colour (others take colour from these through their own pattern)
   window.__hasColor = new Uint8Array(w * h); for (const u of S.units) if (u.target && u.q.qualities.includes("color")) __hasColor[Math.floor(u.target.y * h) * w + Math.floor(u.target.x * w)] = 1; info.innerHTML = `<div>${kinds.join("<br>")}</div><pre style="font-size:5px;line-height:5px;margin:0">${im.text}</pre>`; }
 document.getElementById("pic").onchange = e => formPicture([...e.target.files]);

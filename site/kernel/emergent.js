@@ -57,26 +57,40 @@ export class Field {
 
   // ---- channels emerge: Hamming distance <= 1 between gate hexagrams; strength = BHANTUGH harmony count
   emerge() {
-    const ids = [...this.p.keys()];
-    for (let i = 0; i < ids.length; i++) for (let j = 0; j < ids.length; j++) {
-      if (i === j) continue;
-      const A = this.p.get(ids[i]), B = this.p.get(ids[j]), key = `${A.id}>${B.id}`;
-      const h = hamming(A.form, B.form);
-      // different gates: channel only at exactly one line apart. same gate: only the 3-2-1 line pairs 1-4, 2-5, 3-6
-      // a hexagram instance (distribute.js) is one body: all its particles tie to each other
-      const intra = A.hex !== undefined && A.hex === B.hex;
-      const tie = intra || h === 1 || (h === 0 && A.hex === undefined && Math.abs(A.line - B.line) === 3);
-      if (!tie) { if (this.edges.has(key)) this.edges.get(key).alive = false; continue; }
-      const bond = evaluateSwarmBond(A, B);
-      const e = this.edges.get(key);
-      if (e && e.alive !== false) { e.bond = bond; e.intra = intra; continue; }
-      this.edges.set(key, { from: A.id, to: B.id, w: 0.5, bond, alive: true, intra, history: [],
-        provenance: { relation: intra ? `hexagram ${A.hex} bigram ${A.bigram}->${B.bigram}` : h === 0 ? `line-pair ${Math.min(A.line, B.line)}-${Math.max(A.line, B.line)}` : `line-change ${changedLine(A.form, B.form)}`,
-          address: [A.address, B.address], dimension: [A.dress.dimension, B.dress.dimension],
-          transformation: `${A.gate}->${B.gate}`, rule: intra ? "3-2-1 hexagram body (distribute.js)" : h === 0 ? "3-2-1 line pair within a gate" : "Hamming=1 between gates (locked spec §2)", born: this.t } });
+    // Same rule as before (every ordered pair tested: Hamming 1, 3-2-1 line pair in one gate, or one hexagram body),
+    // but candidates are found through their forms instead of testing every pair: only partners whose form is equal
+    // or one line apart, or that share a hexagram body, can tie. Pairs that tied before and no longer qualify are
+    // still marked not alive.
+    const byForm = new Map(), byHex = new Map(), key6 = f => f.join("")
+    for (const P of this.p.values()) { const k = key6(P.form); if (!byForm.has(k)) byForm.set(k, []); byForm.get(k).push(P)
+      if (P.hex !== undefined) { if (!byHex.has(P.hex)) byHex.set(P.hex, []); byHex.get(P.hex).push(P) } }
+    const seenNow = new Set()
+    for (const A of this.p.values()) {
+      const cand = new Set(byForm.get(key6(A.form)) ?? [])
+      for (let i = 0; i < 6; i++) { const f = A.form.slice(); f[i] = f[i] ? 0 : 1; for (const B of byForm.get(key6(f)) ?? []) cand.add(B) }
+      if (A.hex !== undefined) for (const B of byHex.get(A.hex) ?? []) cand.add(B)
+      for (const B of cand) {
+        if (A === B) continue
+        const key = `${A.id}>${B.id}`, h = hamming(A.form, B.form)
+        const intra = A.hex !== undefined && A.hex === B.hex
+        const tie = intra || h === 1 || (h === 0 && A.hex === undefined && Math.abs(A.line - B.line) === 3)
+        if (!tie) continue
+        seenNow.add(key)
+        const bond = evaluateSwarmBond(A, B)
+        const e = this.edges.get(key)
+        if (e && e.alive !== false) { e.bond = bond; e.intra = intra; continue }
+        this.addEdge(key, { from: A.id, to: B.id, w: 0.5, bond, alive: true, intra, history: [],
+          provenance: { relation: intra ? `hexagram ${A.hex} bigram ${A.bigram}->${B.bigram}` : h === 0 ? `line-pair ${Math.min(A.line, B.line)}-${Math.max(A.line, B.line)}` : `line-change ${changedLine(A.form, B.form)}`,
+            address: [A.address, B.address], dimension: [A.dress.dimension, B.dress.dimension],
+            transformation: `${A.gate}->${B.gate}`, rule: intra ? "3-2-1 hexagram body (distribute.js)" : h === 0 ? "3-2-1 line pair within a gate" : "Hamming=1 between gates (locked spec §2)", born: this.t } })
+      }
     }
+    for (const [k, e] of this.edges) if (!seenNow.has(k)) e.alive = false
   }
-  live(id) { return [...this.edges.values()].filter(e => e.alive && (e.from === id || e.to === id)); }
+  // edges indexed by the units they touch, so a unit's live edges are read without scanning every edge
+  addEdge(key, e) { this.edges.set(key, e); this.adj ??= new Map()
+    for (const id of [e.from, e.to]) { if (!this.adj.has(id)) this.adj.set(id, new Set()); this.adj.get(id).add(e) } }
+  live(id) { return [...(this.adj?.get(id) ?? [])].filter(e => e.alive); }
   /** Net membership needs a VISIBLE bond (BHANTUGH >=3). Low-harmony channels stay as structural ties:
    *  that is where dissonance lives (a channel exists, harmony does not). */
   joins(id) { return this.live(id).filter(e => e.intra || (e.bond.isVisible && this.near(e.from, e.to))); }
