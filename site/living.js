@@ -149,6 +149,10 @@ export class LivingSwarm {
       sentence: words && !words.halted ? words.text : null, mass: 1 + gematria(words?.text ?? op.char) / 100,
       letters: OPS.addressSentence(address), why: OPS.why(address), target: null,
       phase: ((address.degree ?? 0) * 12 + (address.house ?? 0) * 30) % SETTINGS.CYCLE_PERIOD, bonds: [], transforms: new Map(), acquired: new Set() };
+    // ORIGIN — who this unit is, set once at birth and never changed (the Magnetic Monopole's job, Agentic Species
+    // Guide, Lesson Two: identity and origin stay distinguishable from current placement). Address, position, target,
+    // current lines and culture may all change; origin does not. Two units with the same address are still two units.
+    u.origin = Object.freeze({ id: u.id, born: this.t ?? 0, at: Date.now(), kind, address: Object.freeze({ ...address }) });
     Object.defineProperty(u, "parts", { get: () => partsOf(u), enumerable: false });
     u.q = qualitiesByDimension(address);
     u.four = fourfold(address, this.leader); u.fourLeader = this.leader; dress(u);   /* the user's gate vocabulary */

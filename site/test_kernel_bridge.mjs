@@ -5,7 +5,8 @@ for (const c of Object.values(C.charts)) c.addresses.forEach(a => S.add(a, "item
 const have = new Set(S.units.map(u => u.address.gate)); for (let g = 1; g <= 64; g++) if (!have.has(g)) { const u = S.add({ gate: g, line: 1 + g % 6, color: 1, tone: 1, base: 1, dimension: "Being" }, "item"); u.latent = true; }
 const K = new KernelBridge(S); ok("every unit has a kernel particle and a charge", S.units.every(u => u.kp && [-1, 0, 1].includes(u.charge)));
 const births = S.units.map(u => u.address.gate).join();
-let r; for (let i = 0; i < 400; i++) r = K.step(); console.log(r, "meetings", K.meetAll(0.2));
+// units meet first (ties form only between units that have met), then the kernel steps; meeting keeps going as in the page
+let r, met = 0; for (let i = 0; i < 400; i++) { if (i % 4 === 0) met += K.meetAll(0.2); r = K.step(); } console.log(r, "meetings", met);
 ok("nets formed on the live units", r.formations > 0);
 ok("birth addresses never overwritten", S.units.map(u => u.address.gate).join() === births);
 ok("flips (if any) land on u.current, not the birth address", K.flips === 0 || S.units.some(u => u.current));

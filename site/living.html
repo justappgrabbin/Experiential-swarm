@@ -333,7 +333,8 @@ var formPicture = async function (files) { if (!files.length) return; picName = 
   need.forEach((n, k) => { const have = S.units.filter(u => !u.broken && u.address.dimension === DIMS[k]).length;
     for (let i = have; i < n; i++) {   // the words are the swarm: each new unit is a book word carrying its own address
       const wd = WORDS.take(DIMS[k]), a = { ...wd.address, base: k + 1 };
-      const u = S.add(a, "person"); u.word = wd.word; u.wordSource = wd.source; u.wordCopy = wd.copy; } });
+      const u = S.add(a, "person"); u.word = wd.word; u.wordSource = wd.source; u.wordCopy = wd.copy;
+      u.origin = Object.freeze({ ...u.origin, word: wd.word, copy: wd.copy }); } });   // its own birth: which word, which placing of it
   const im = S.picture(gray, w, h); S.imageRGB = maps.mask ?? maps.packed ?? window.__pix.d;
   { const src = S.imageRGB, pg = new Float32Array(w * h); for (let i = 0; i < w * h; i++) pg[i] = (0.299 * src[i * 4] + 0.587 * src[i * 4 + 1] + 0.114 * src[i * 4 + 2]) / 255;
     S.partEdges = src === window.__pix.d ? null : (await import("./bhantugh_ops.js")).asciiImage(pg, w, h).edges; }   // the parts level sees its own borders   /* packed maps are surface, not parts: parts come from the seen picture */   // parts come from the mask level when there is one

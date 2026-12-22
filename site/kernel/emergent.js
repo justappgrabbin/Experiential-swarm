@@ -45,7 +45,8 @@ const maskOf = (form) => form.reduce((m, b, i) => m | (b << i), 0);
 const formOf = (mask) => Array.from({ length: 6 }, (_, i) => (mask >> i) & 1);
 
 export class Field {
-  constructor(particles, channelPrior = {}) {
+  constructor(particles, channelPrior = {}, { canMeet = null } = {}) {
+    this.canMeet = canMeet;   // who has met whom (see emerge); null = everyone can tie, as before
     this.p = new Map(particles.map(x => [x.id, { ...x, tension: 0, regime: "stable", history: [] }]));
     this.prior = channelPrior;            // { "63-4": {sub:...}, ... } reference only
     this.edges = new Map();               // "a>b" -> directed edge record (separate history each way)
@@ -71,6 +72,9 @@ export class Field {
       if (A.hex !== undefined) for (const B of byHex.get(A.hex) ?? []) cand.add(B)
       for (const B of cand) {
         if (A === B) continue
+        // who is in your swarm is everything: when the field is told who has met whom, a unit ties only with those
+        // it has actually met (unset = everyone can, as before)
+        if (this.canMeet && !this.canMeet(A.id, B.id)) continue
         const key = `${A.id}>${B.id}`, h = hamming(A.form, B.form)
         const intra = A.hex !== undefined && A.hex === B.hex
         const tie = intra || h === 1 || (h === 0 && A.hex === undefined && Math.abs(A.line - B.line) === 3)
