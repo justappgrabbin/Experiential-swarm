@@ -153,10 +153,10 @@ export function exam(swarm, r, { dimension = "Movement", perType = 20 } = {}) {
 // Its motion is the law (from its own culture, else a neighbour's, else found) that best predicts where it goes next,
 // checked on its own next steps. Nothing is assigned by what the word means: the word's motion is what it does.
 export const TRACK = 10
-export function track(u) { (u.trail ??= []).push([u.x, u.y]); if (u.trail.length > TRACK + 6) u.trail.shift() }
+export function track(u) { (u.motionTrail ??= []).push([u.x, u.y]); if (u.motionTrail.length > TRACK + 6) u.motionTrail.shift() }
 export function ownMotion(swarm, u) {
-  if (!u.trail || u.trail.length < TRACK) return null
-  const path = u.trail.slice(-TRACK), seen = path.slice(0, SEEN), rest = path.slice(SEEN), kind = kindOf(seen)
+  if (!u.motionTrail || u.motionTrail.length < TRACK) return null
+  const path = u.motionTrail.slice(-TRACK), seen = path.slice(0, SEEN), rest = path.slice(SEEN), kind = kindOf(seen)
   const known = expect(swarm, u, "next", kind), law = known ? lawFromKey(known.result, seen) : findLaw(seen)
   const err = errorOf(roll(law, seen, rest.length), rest), still = errorOf(standStill(seen, rest.length), rest)
   const ok = err <= still   // its law has to do at least as well as assuming it stays put

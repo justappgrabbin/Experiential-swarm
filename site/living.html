@@ -557,7 +557,7 @@ import { teachRound, rng as motionRng, track, ownMotion } from "./motion_lessons
   setInterval(() => { try { if (!S.units.some(u => u.address?.dimension === "Movement")) return;
     const r = teachRound(S, R, { max: 200 }); window.__motion.rounds++; window.__motion.last = r;
     // the words take their motion: each Movement word watches its own path and keeps the law that predicts it
-    let n = 0, ok = 0; for (const u of S.units) if (u.address?.dimension === "Movement" && u.word && u.trail?.length >= 10) { const m = ownMotion(S, u); if (m) { n++; if (m.ok) ok++ } }
+    let n = 0, ok = 0; for (const u of S.units) if (u.address?.dimension === "Movement" && u.word && u.motionTrail?.length >= 10) { const m = ownMotion(S, u); if (m) { n++; if (m.ok) ok++ } }
     window.__motion.words = { read: n, predicted: ok }; } catch (e) { window.__motion.error = e.message } }, 3000);
   setInterval(() => { for (const u of S.units) if (u.address?.dimension === "Movement" && u.word) track(u) }, 300); }
 import { QTable } from "./qlearn.js";
