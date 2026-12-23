@@ -22,6 +22,7 @@ import { sha256Hex } from "./encoding.js";
 import { sentence } from "./lexicon.js";
 import * as OPS from "./bhantugh_ops.js";
 import { dress } from "./vocabulary.js";
+import { TRAITS, live as liveByTraits, giveUnit } from "./traits.js";
 import { fourfold, qualitiesOf, qualitiesByDimension } from "./fourfold.js";
 
 export const SECTIONS = {
@@ -131,6 +132,9 @@ export function bond(a, b, leader = "Movement") {
   return { depth, count, matched, visible: count >= SETTINGS.VISIBLE_AT, strength: (depth + count / 13) / 4 };
 }
 
+// One key per square of the neighbour grid. The earlier key (two products XORed) gave some different squares the same key,
+// so units there were counted twice and everything drifted to one corner.
+const cellKey = (gx, gy) => gx * 100003 + gy;
 const KINDS = ["person", "mover", "attractor", "item"];
 
 export class LivingSwarm {
@@ -157,7 +161,7 @@ export class LivingSwarm {
     u.q = qualitiesByDimension(address);
     u.four = fourfold(address, this.leader); u.fourLeader = this.leader; dress(u);   /* the user's gate vocabulary */
     u.program = OPS.program(u.letters); u.melody = OPS.melody(u.letters); u.voice = OPS.voice(u.letters);
-    this.units.push(u); return u;
+    this.units.push(u); giveUnit(this, u); return u;   /* its Human Design traits (traits.js), once the swarm has its designs */
   }
 
   /** Cycle phase 0..1 (the shared clock; each unit enters it at its own place). */
@@ -169,10 +173,10 @@ export class LivingSwarm {
     radius ??= Math.min(0.25, 3 / Math.sqrt(U.length || 1), this.image ? 1.6 / this.image.w : 1);   // in a picture the units are a lattice: neighbours are the squares around (Badalov r = 1.6)
     this.radius = radius;
     for (const u of U) u.bonds = [];
-    const grid = this.grid = new Map(), key = (x, y) => (Math.floor(x / radius) * 73856093) ^ (Math.floor(y / radius) * 19349663);
+    const grid = this.grid = new Map(), key = (x, y) => cellKey(Math.floor(x / radius), Math.floor(y / radius));
     for (const u of U) { const k = key(u.x, u.y); (grid.get(k) ?? grid.set(k, []).get(k)).push(u); }
     for (const a of U) { const gx = Math.floor(a.x / radius), gy = Math.floor(a.y / radius);
-      for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) for (const b of grid.get(((gx + ix) * 73856093) ^ ((gy + iy) * 19349663)) ?? []) {
+      for (let ix = -1; ix <= 1; ix++) for (let iy = -1; iy <= 1; iy++) for (const b of grid.get(cellKey(gx + ix, gy + iy)) ?? []) {
         if (b.id <= a.id || (this.grow && (!a.target || !b.target))) continue;   /* joiners in transit do not bond until they settle */ const d = Math.hypot(a.x - b.x, a.y - b.y); if (d > radius) continue;
         const r = bond(a.address, b.address, this.leader), sp = OPS.evaluateSwarmBond(a.address, b.address);
         let via = null;
@@ -186,7 +190,7 @@ export class LivingSwarm {
   }
   /** Units near (x, y) from the grid built by link(). */
   near(x, y, r) { const R = this.radius ?? 0.25, out = [], gx = Math.floor(x / R), gy = Math.floor(y / R), n = Math.ceil(r / R);
-    for (let ix = -n; ix <= n; ix++) for (let iy = -n; iy <= n; iy++) for (const o of this.grid?.get(((gx + ix) * 73856093) ^ ((gy + iy) * 19349663)) ?? []) out.push(o);
+    for (let ix = -n; ix <= n; ix++) for (let iy = -n; iy <= n; iy++) for (const o of this.grid?.get(cellKey(gx + ix, gy + iy)) ?? []) out.push(o);
     return out; }
 
   /** Visible clusters: connected groups whose bonds reached the visibility count. */
@@ -202,7 +206,7 @@ export class LivingSwarm {
 
   /** One step of life: renewal from flow, decay, movement, attraction, breaking. Every decline records why. */
   step(dt = 1) {
-    this.t += dt; this.link(); if (this.grow) { let n = 0; for (let r = 0; r < SETTINGS.GROW_ROUNDS; r++) { const k = growTick(this); n += k; if (!k) break; } this.grow.lastRound = n; }
+    this.t += dt; this.link(); if (TRAITS.ON && this.eco && !this.grow && !this.image) this.eco.begin(); if (this.grow) { let n = 0; for (let r = 0; r < SETTINGS.GROW_ROUNDS; r++) { const k = growTick(this); n += k; if (!k) break; } this.grow.lastRound = n; }
     if (!this.pinnedLeader) this.leader = OPS.leadingDimension(this.units, this.units.flatMap(u => u.bonds.filter(e => e.a === u.id))).leader;
     for (const u of this.units) { if (u.broken) continue;
       const cyc = this.cycle(u);
@@ -211,6 +215,10 @@ export class LivingSwarm {
       if (u.kind === "person" || u.kind === "mover") renewal = 0.02 * (feed + 0.5) * cyc;        // exchange while moving
       if (u.kind === "attractor") renewal = 0.03 * feed * cyc * u.mass;                       // pull needs something to answer
       if (u.kind === "item") renewal = 0.008 * feed * cyc;                                    // only what flows to it
+      // a unit with traits lives by them (traits.js): what feeds it, what it notices, when it may act, why and how it moves.
+      // Units holding a square of a picture keep to the picture. TRAITS.ON = false gives back the earlier way below, unchanged.
+      const T = TRAITS.ON && u.traits && !u.target && !this.grow ? liveByTraits(this, u, cyc, dt) : null;
+      if (T) { renewal = T.gain; u.x += T.dx; u.y += T.dy; }
       const before = u.health;
       u.health = Math.max(0, Math.min(1, u.health + (renewal - SETTINGS.DECAY) * dt));
       // WHY it declines: if this same flow would hold it up at the top of its cycle, the cycle is the cause;
@@ -219,7 +227,7 @@ export class LivingSwarm {
       if (u.health < before) u.decline = { cause: atPeak >= SETTINGS.DECAY ? "cycle" : "failure", feed, cycle: cyc, t: this.t };
       else u.decline = null;
       // movers go toward better neighbours when renewal is low
-      if ((u.kind === "person" || u.kind === "mover") && u.health < 0.8 && !u.target) {   // a unit holding its square does not go looking
+      if (!T && (u.kind === "person" || u.kind === "mover") && u.health < 0.8 && !u.target) {   // a unit holding its square does not go looking
         // looks only as far as it can see, and goes toward the richest place in view (not one global spot)
         let gx = 0, gy = 0;
         for (const o of this.near(u.x, u.y, SETTINGS.SIGHT)) { if (o === u || o.broken) continue; const dx = o.x - u.x, dy = o.y - u.y, d = Math.hypot(dx, dy);
@@ -227,10 +235,14 @@ export class LivingSwarm {
           gx += dx / d * w; gy += dy / d * w; }
         const g = Math.hypot(gx, gy) || 1; u.x += gx / g * 0.01 * dt; u.y += gy / g * 0.01 * dt; }
       // nothing occupies the same place: units too close push apart
-      if (!u.target && !this.grow) for (const o of this.near(u.x, u.y, 0.04)) { if (o === u || o.broken || (u.wanting && o.target)) continue; /* a joiner passes over the settled lattice */ const dx = u.x - o.x, dy = u.y - o.y, d = Math.hypot(dx, dy);
-        if (d < 0.04 && d > 1e-6) { u.x += dx / d * (0.04 - d) * 0.5; u.y += dy / d * (0.04 - d) * 0.5; } }
+      // (all the pushes are added up first, then it moves once: taken one at a time, the last neighbour looked at always won,
+      // and the grid is always read from the top left, so every swarm crept up and to the left)
+      if (!u.target && !this.grow) { let px = 0, py = 0;
+        for (const o of this.near(u.x, u.y, 0.04)) { if (o === u || o.broken || (u.wanting && o.target)) continue; /* a joiner passes over the settled lattice */ const dx = u.x - o.x, dy = u.y - o.y, d = Math.hypot(dx, dy);
+          if (d < 0.04 && d > 1e-6) { px += dx / d * (0.04 - d) * 0.5; py += dy / d * (0.04 - d) * 0.5; } }
+        u.x += px; u.y += py; }
       // attractors pull nearby units in
-      if (u.kind === "attractor") for (const o of this.near(u.x, u.y, 0.3)) { if (o === u || o.broken || o.kind === "attractor" || o.target) continue;
+      if (!T && u.kind === "attractor") for (const o of this.near(u.x, u.y, 0.3)) { if (o === u || o.broken || o.kind === "attractor" || o.target) continue;
         const d = Math.hypot(o.x - u.x, o.y - u.y); if (d < 0.3 && d > 0.02) { const k = 0.004 * u.mass * cyc / d;
           o.x += (u.x - o.x) * k; o.y += (u.y - o.y) * k; } }
       // binary reaction: shared bits pull together, differing bits push apart (short range)
@@ -249,7 +261,8 @@ export class LivingSwarm {
         const a = Math.hypot(ax, ay); if (a > 0) { u.x += ax / a * SETTINGS.EXPLORE * dt; u.y += ay / a * SETTINGS.EXPLORE * dt; } }
       if (u.target) { u.x += (u.target.x - u.x) * 0.3 * dt; u.y += (u.target.y - u.y) * 0.3 * dt; }
       if (this.mode !== "words") { u.x = Math.min(1, Math.max(0, u.x)); u.y = Math.min(1, Math.max(0, u.y)); }
-      if (u.health < 0.1 && u.kind !== "person") {                       // not enough holding it: breaks away
+      if (u.health < 0.1 && u.kind !== "person" && !(T && u.address.side)) {   // a unit of someone's chart is part of that person: worn out, it rests (traits.js) and does not break off
+                               
         u.broken = true; this.loose.push({ from: u.id, address: u.address, t: this.t });
         this.events.push({ t: this.t, type: "break", unit: u.id, cause: u.decline?.cause ?? "failure" }); }
     }

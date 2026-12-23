@@ -71,6 +71,7 @@ const st=document.createElement("style");st.textContent=pack.look;document.head.
 <div style="padding:6px 10px"><button id="tellme">Tell me what happened</button> <span id="cwstat" style="font-size:12px;color:#cdf"></span></div><div id="story" style="padding:6px 10px;font-size:13px;color:#eee"></div>
 <div id="pop" style="padding:6px 10px;font-size:13px;color:#cfd"></div>
 <div id="kern" style="padding:6px 10px;font-size:13px;color:#dcf"></div>
+<div style="padding:2px 10px;font-size:12px;color:#cdb8ff"><button id="traitsw" style="font-size:12px;padding:4px 10px">traits: on</button> <span id="traits"></span><div style="color:#889;font-size:10px">This project derives from one or more projects with source code found at: <a style="color:#99b" href="https://github.com/BLayman/Artificial-Life-Simulator">https://github.com/BLayman/Artificial-Life-Simulator</a></div></div>
 <div id="nn" style="padding:6px 10px;font-size:13px;color:#fcd"></div>
 <div id="rules" style="padding:6px 10px;font-size:13px;color:#cfd"></div>
 <div id="life" style="padding:6px 10px;font-size:13px;color:#cfe"></div>
@@ -193,6 +194,16 @@ if (!CHARTS) lons.forEach((l, i) => S.add({ ...addressOf(i, l, 100), field: "sam
    activated, still part of the whole, and available when the swarm builds. Latent units are items marked latent. */
 { const have = new Set(S.units.map(u => u.address.gate)), D = ["Movement", "Evolution", "Being", "Design"]; let k = 0;
   for (let g = 1; g <= 64; g++) if (!have.has(g)) { const u = S.add({ gate: g, line: 1 + k % 6, color: 1 + k % 6, tone: 1 + k % 6, base: 1 + k % 5, dimension: D[k % 4] }, "item"); u.latent = true; k++; } }
+
+/* Human Design traits on every unit (traits.js) and the 36 channels as couplings (coupling.js). ?traits=off or ?coupling=off
+   gives back the earlier way. The sample chart is one chart, so its units have one design. */
+import { giveTraits, describe as describeTraits, TRAITS } from "./traits.js"; import { COUPLING } from "./coupling.js";
+{ const q = new URLSearchParams(location.search); TRAITS.ON = q.get("traits") !== "off"; COUPLING.ON = q.get("coupling") !== "off"; }
+await giveTraits(S, CHARTS ? CHARTS.charts : { "sample chart": { addresses: S.units.slice(0, 26).map(u => u.address) } });
+document.getElementById("traitsw").onclick = () => { TRAITS.ON = !TRAITS.ON; };
+setInterval(() => { const el = document.getElementById("traits"), b = document.getElementById("traitsw"); b.textContent = TRAITS.ON ? "traits: on" : "traits: off"; if (!TRAITS.ON) { el.textContent = "living the earlier way"; return; }
+  const F = COUPLING.ON ? S.eco.strongest() : [], live = S.units.filter(u => !u.broken && u.traits && !u.target), resting = live.filter(u => u.life.asleep).length, fed = live.filter(u => S.t - (u.life.fedAt ?? -1e9) < 100).length;
+  el.textContent = `${live.length} living by their traits · ${resting} resting` + (COUPLING.ON ? ` · ${fed} fed by their other half · ${F.length} of 36 channels flowing (${F.filter(f => f.bothWays).length} both ways)${F[0] ? " · strongest: " + F.slice(0, 3).map(f => f.name ?? f.channel).join(", ") : ""}` : ""); }, 1000);
 
 import {mount as wireSituations} from './situate.js'
 wireSituations(S,await (await fetch('./bhantugh_rules.json')).json())
@@ -561,6 +572,7 @@ setInterval(() => { const P = readPOP(S.units); window.__POP = P;
 charge ${u.charge > 0 ? "+" : u.charge < 0 ? "−" : "0"} · tension ${(u.tension ?? 0).toFixed(2)}`
       + (u.current ? ` · now at gate ${u.current.gate}.${u.current.line} (changed from ${u.current.from}: ${u.current.cause}); born at ${u.address.gate}.${u.address.line}` : "")
       + (u.address.field ? ` · chart: ${u.address.field}` : "") + (u.latent ? " · latent (not activated, still part of the whole)" : "")
+      + (u.traits && TRAITS.ON ? "\n" + describeTraits(u) + (u.eco && COUPLING.ON ? `\nmakes ${u.eco.own}, needs gate ${u.eco.partners.join(" or ")}${u.life.fedBy ? `, last fed by gate ${u.life.fedBy}` : ", not fed yet"} · full ${Math.round(u.eco.storedResources.get(u.eco.food).currentLevel)}% of ${u.eco.food}, ${Math.round(u.eco.storedResources.get("need").currentLevel)}% of its need` : "") : "")
       + (u.nn ? `
 neural net: reads ${u.nn.type} (${(u.nn.p * 100).toFixed(0)}%) · ${Object.entries(u.nn.five).map(([k, v]) => k + " " + v).join(" · ")}` : ""); }, 0)); }
 
@@ -735,7 +747,7 @@ setInterval(() => { if (OFF.has("gather") || !running || W.busy || N.open.length
 // a NEWLY recognised formation → the units take places in it (soft roles) and arrive, slowing as they near; once formed
 // (or after a short while) they are left alone, so the formation never fights what the units are building
 let formTicks = 0, formName = null;
-setInterval(() => { const name = window.__formation?.split(" ")[0]; if (OFF.has("formation") || !name || !running || W.busy || N.open.length) return;
+setInterval(() => { const name = window.__formation?.split(" ")[0]; if (OFF.has("formation") || TRAITS.ON || !name || !running || W.busy || N.open.length) return;   /* units living by their traits take their own places: this ring is wider than the screen and pushed them into the corners. traits: off brings it back */
   if (name !== formName) { formName = name; formTicks = 20; } if (formTicks <= 0) return; formTicks--;
   const live = S.units.filter(u => !u.latent && !u.broken && u.x != null && !u.target); if (live.length < 3) return;
   const cx = live.reduce((a, u) => a + u.x, 0) / live.length, cy = live.reduce((a, u) => a + u.y, 0) / live.length;

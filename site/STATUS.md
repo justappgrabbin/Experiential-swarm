@@ -132,3 +132,18 @@ layers (Movement, Evolution, Being, Design, Space); the UI is where the units cl
 - test_mesh_field.mjs: PASS (34-20, 10-34, 57 club cell; dissonant pair blocked; dormancy; reload on a new transit).
 - Not yet on the page: there are no people/charts in living.html for it to read. It's reachable by import; the first consumer
   is the twin / Simlish members.
+
+## Dec 23 — every unit has its Human Design traits, and the 36 channels are couplings
+- traits.js (new): the user's whole trait list (Dec 20), derived from each unit's address by rule and lived, not labelled: type, decisions
+  (8), nine centres open/defined, six roles + the 12 combined, social design, sleep, six diets, 12 environments, six senses, Human/Rave,
+  six views, six minds. Colour is read by where the unit sits (Personality Sun = mind, Design Sun = diet, Design Nodes = environment,
+  Personality Nodes = view). Five designs: one per chart, and Space from the four together. How a trait becomes movement or feeding is
+  our closest understanding, one small function each. A person's chart units rest when worn out; they do not break off.
+- vendor/eco-simulator/eco.js (new): port of Brett Layman's Eco-Simulator core (see PROVENANCE.md; licence needs the link shown on the page
+  or the source available). coupling.js (new): a gate makes what the gate at the other end of its channel needs.
+- living.js fixes: the neighbour grid gave some different squares one key (units counted twice); crowd pushes were applied one at a time
+  from the top left, so every swarm crept to that corner.
+- living.html: switch "traits: on/off" (also ?traits=off, ?coupling=off), a status line, traits in the tapped-unit text. The page's own
+  formation force steps aside while traits are on.
+- Checks: test_traits.mjs, test_coupling.mjs, test_traits_browser.mjs. Older tests: 55 pass, the same 2 fail as before (mesh-ui, pocket).
+- Not done: units holding a square of a picture do not use traits yet. The LLM does not feel this yet (next: channel flow -> steering).
