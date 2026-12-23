@@ -42,3 +42,23 @@ export function shadesOf(u, ref) {
   const lit = 12 + 58 * L
   return [`hsl(${hueOfPlace(colorPlace(ad.color))} 80% ${lit}%)`, `hsl(${hueOfPlace(tonePlace(ad.tone))} 70% ${lit * 0.85}%)`]
 }
+
+// ── the particle itself: each unit is drawn as its own hexagram's 8×8 Walsh pattern (the tile set the user sent).
+// Upper trigram picks the row pattern, lower trigram the column pattern; a cell is +1 where row×col agree, −1 where
+// they differ (natural Hadamard order: (−1)^popcount(i&j)). +1 cells take the colour shade, −1 cells the tone shade.
+// Gate → binary from the King Wen ↔ Fu Xi table (line 1 = bit 0), already in the repo.
+import { KING_WEN_TO_FUXI_DECIMAL } from "./engines/unified-execution-spine/src/pure-synthia/merged/kingwen.js"
+const pc = n => { let c = 0; while (n) { c += n & 1; n >>= 1 } return c }
+export const walshCell = (row, col, y, x) => ((pc(row & y) + pc(col & x)) & 1) ? -1 : 1
+export function maskOfGate(g) { return KING_WEN_TO_FUXI_DECIMAL[g] ?? 0 }
+const TILES = new Map()
+/** an 8×8 canvas of the gate's pattern in the unit's two shades, cached by gate, colour, tone and light step */
+export function tileOf(u, ref) {
+  const ad = u.address ?? {}, mask = maskOfGate(ad.gate), Lq = Math.round(lightOf(u, ref) * 7)
+  const key = `${mask}|${ad.color}|${ad.tone}|${Lq}`; let t = TILES.get(key); if (t) return t
+  const lit = 12 + 58 * Lq / 7, up = mask >> 3, lo = mask & 7
+  t = (typeof OffscreenCanvas !== "undefined") ? new OffscreenCanvas(8, 8) : Object.assign(document.createElement("canvas"), { width: 8, height: 8 })
+  const g = t.getContext("2d"), A = `hsl(${hueOfPlace(colorPlace(ad.color))} 80% ${lit}%)`, B = `hsl(${hueOfPlace(tonePlace(ad.tone))} 70% ${lit * 0.85}%)`
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = walshCell(up, lo, y, x) > 0 ? A : B; g.fillRect(x, y, 1, 1) }
+  TILES.set(key, t); return t
+}

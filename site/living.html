@@ -254,13 +254,10 @@ function draw0() {
       cx.fillStyle = `hsl(${f.color.h} ${f.color.s * u.health}% ${f.color.l}%)`; cx.fillText(f.area.join(" "), x, y); }
     cx.globalAlpha = 1; st.textContent = `words · lead ${S.leader} · order ${S.units[0]?.four.order.map(d => d[0]).join("-")}`; return; }
   if (S.image) { cx.fillStyle = "#0d0d12"; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "source-over"; const cw = cv.width * 0.9 / S.image.w, ch = cv.height * 0.9 / S.image.h;   // picture mode: each unit is one cell
-    const ampRef = typicalAmplitude(live), side = VIEW.z >= 3 ? 3.2 * k : 1.7 * Math.max(cw, ch);
+    const ampRef = typicalAmplitude(live), side = VIEW.z >= 3 ? 8 * Math.min(4, VIEW.z / 3) * k : 1.7 * Math.max(cw, ch);
     if (PHYS.on) { cx.globalAlpha = 0.55;          // each unit lays down one triangle of its own two shades; overlaps stack
-      for (const u of live) { if (u.broken) continue; const [x, y] = px(u), up = (u.address?.line ?? 1) % 2 ? 1 : -1, h = side * 0.866;
-        const ax = x, ay = y - up * h * 0.66, bx = x - side / 2, by = y + up * h * 0.34, qx = x + side / 2, qy = by, mx = x, my = by;
-        const [c1, c2] = shadesOf(u, ampRef);
-        cx.fillStyle = c1; cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(bx, by); cx.lineTo(mx, my); cx.closePath(); cx.fill();
-        cx.fillStyle = c2; cx.beginPath(); cx.moveTo(ax, ay); cx.lineTo(mx, my); cx.lineTo(qx, qy); cx.closePath(); cx.fill(); }
+      cx.imageSmoothingEnabled = false;        // each particle is its hexagram's Walsh tile (physics_color.js tileOf)
+      for (const u of live) { if (u.broken) continue; const [x, y] = px(u); cx.drawImage(tileOf(u, ampRef), x - side / 2, y - side / 2, side, side); }
       cx.globalAlpha = 1; }
     else for (const u of live) { const a = S.appearance(u), [x, y] = px(u), L = u.target ? u.target.layer : 0;
       // each layer lays down one thin coat in the unit's own colour; where five coats stack the picture is darkest
@@ -588,7 +585,7 @@ import { groupByLevel, adjacencyNear } from "./levels.js";
   cv.addEventListener("dblclick", () => { VIEW.z = 1; VIEW.ox = 0.5; VIEW.oy = 0.5; draw(); }); }
 // every unit knows its six nearest, their names, how many are its own kind, how many are opposite; the tea spreads one hop each round
 import { knowNeighbors } from "./neighbors.js";
-import { typicalAmplitude, shadesOf } from "./physics_color.js";
+import { typicalAmplitude, shadesOf, tileOf } from "./physics_color.js";
 
 setInterval(() => { try { knowNeighbors(S); } catch (e) { console.warn("neighbors:", e.message); } }, 2000);
 // the shortcut checker keeps watching the live swarm: every 10 s it checks every corner and says which broke (corners.js)
