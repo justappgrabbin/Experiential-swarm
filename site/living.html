@@ -251,14 +251,14 @@ function draw0() {
       cx.font = `${size}px system-ui`; cx.globalAlpha = 0.35 + 0.65 * u.health;
       cx.fillStyle = `hsl(${f.color.h} ${f.color.s * u.health}% ${f.color.l}%)`; cx.fillText(f.area.join(" "), x, y); }
     cx.globalAlpha = 1; st.textContent = `words · lead ${S.leader} · order ${S.units[0]?.four.order.map(d => d[0]).join("-")}`; return; }
-  if (S.image) { cx.fillStyle = "#0d0d12"; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "source-over"; const cw = cv.width * 0.9 * VIEW.z / S.image.w, ch = cv.height * 0.9 * VIEW.z / S.image.h;   // picture mode: each unit is one cell
+  if (S.image) { cx.fillStyle = "#0d0d12"; cx.fillRect(0, 0, cv.width, cv.height); cx.globalCompositeOperation = "source-over"; const cw = cv.width * 0.9 / S.image.w, ch = cv.height * 0.9 / S.image.h;   // picture mode: each unit is one cell
     for (const u of live) { const a = S.appearance(u), [x, y] = px(u), L = u.target ? u.target.layer : 0;
       // each layer lays down one thin coat in the unit's own colour; where five coats stack the picture is darkest
       // the unit wears the colour of the place it settled (its environment), faded by its health
       const P = window.__pix, cxl = Math.min(P.w - 1, Math.floor(u.target ? u.target.x * P.w : u.x * P.w)), cyl = Math.min(P.h - 1, Math.floor(u.target ? u.target.y * P.h : u.y * P.h)), q = (cyl * P.w + cxl) * 4;
       const rgb = colorOf(u, P, cxl, cyl);
       const [r, gg, bb] = rgb; if (u.opened) cx.filter = "brightness(0.75)";
-      cx.fillStyle = `rgb(${r},${gg},${bb})`; cx.globalAlpha = 0.7 + 0.3 * u.health; if (!window.__fine) cx.fillRect(x - cw / 2, y - ch / 2, cw + 0.5, ch + 0.5); else { cx.beginPath(); cx.arc(x, y, Math.max(0.6 * k, 0.42 * Math.min(cw, ch)), 0, 6.283); cx.fill(); } cx.filter = "none";
+      cx.fillStyle = `rgb(${r},${gg},${bb})`; cx.globalAlpha = 0.7 + 0.3 * u.health; if (VIEW.z >= 3) { cx.beginPath(); cx.arc(x, y, 1.6 * k, 0, 6.283); cx.fill(); } else if (!window.__fine) cx.fillRect(x - cw / 2, y - ch / 2, cw + 0.5, ch + 0.5); else { cx.beginPath(); cx.arc(x, y, Math.max(0.6 * k, 0.42 * Math.min(cw, ch)), 0, 6.283); cx.fill(); } cx.filter = "none";
       const n = 0;
       if (n >= 3) { cx.globalAlpha = 0.9; cx.strokeStyle = "rgba(0,0,0,0.55)"; cx.lineWidth = 0.6 * k; cx.strokeRect(x - cw / 2, y - ch / 2, cw, ch); } }
     cx.globalAlpha = 1; cx.globalCompositeOperation = "source-over";
